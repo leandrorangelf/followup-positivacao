@@ -1,4 +1,5 @@
 const crypto = require('crypto');
+const DISABLED_USERS = new Set(['Igor Cater', 'Junior', 'Vitor Valle', 'Rosana']);
 
 const COOKIE_NAME = 'fp_session';
 const SESSION_TTL_SECONDS = 12 * 60 * 60; // 12h
@@ -33,6 +34,7 @@ function verify(token) {
     return null;
   }
   if (!payload || typeof payload.exp !== 'number' || Date.now() > payload.exp) return null;
+  if (DISABLED_USERS.has(payload.user)) return null;
   return payload;
 }
 
@@ -53,7 +55,11 @@ function parseCookies(req) {
 
 function getSession(req) {
   const cookies = parseCookies(req);
-  return verify(cookies[COOKIE_NAME]);
+  const session = verify(cookies[COOKIE_NAME]);
+  if (session && (session.user === 'admin' || session.user === 'vagner')) {
+    session.coordAtual = session.cliCoordAtual = session.user === 'admin' ? 'BR1' : 'BR2';
+  }
+  return session;
 }
 
 function setSessionCookie(res, sessionData) {

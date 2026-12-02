@@ -783,10 +783,6 @@ body.tv-mode #app-shell,body.tv-mode .screen:not(#s-tv),body.tv-mode #toast{disp
         <option value="vagner">Vagner (Gerente)</option>
         <option value="diretoria">Diretoria (Somente leitura)</option>
         <option value="fabiano">Fabiano (Faturamento)</option>
-        <option value="Igor Cater">Igor Cater</option>
-        <option value="Junior">Junior</option>
-        <option value="Vitor Valle">Vitor Valle</option>
-        <option value="Rosana">Rosana</option>
       </select>
       <input type="password" id="login-senha" name="password" placeholder="Senha" autocomplete="current-password"/>
       <label class="login-remember" for="login-lembrar">
@@ -1554,17 +1550,13 @@ body.tv-mode #app-shell,body.tv-mode .screen:not(#s-tv),body.tv-mode #toast{disp
           <option value="">Todos os usuários</option>
           <option value="admin">Leandro</option>
           <option value="vagner">Vagner</option>
-          <option value="Igor Cater">Igor Cater</option>
-          <option value="Junior">Junior</option>
-          <option value="Vitor Valle">Vitor Valle</option>
-          <option value="Rosana">Rosana</option>
+          <option value="BR1">BR1</option>
+          <option value="BR2">BR2</option>
         </select>
         <select id="log-filtro-coord" class="client-filter" onchange="carregarLog()" style="min-width:160px">
           <option value="">Todos os coordenadores</option>
-          <option value="Igor Cater">Igor Cater</option>
-          <option value="Junior">Junior</option>
-          <option value="Vitor Valle">Vitor Valle</option>
-          <option value="Rosana">Rosana</option>
+          <option value="BR1">BR1</option>
+          <option value="BR2">BR2</option>
           <option value="Diretoria">Diretoria</option>
         </select>
         <select id="log-filtro-acao" class="client-filter" onchange="carregarLog()" style="min-width:140px">
@@ -1727,7 +1719,7 @@ function icon(name,size){
 }
 
 
-const COORD_KEYS=['Igor Cater','Junior','Rosana','Vitor Valle'];
+const COORD_KEYS=['BR1','BR2'];
 // Pseudo-coordenador só pra marcar vendas avulsas lançadas por admin/vagner (ex.: acordo
 // fechado direto pela diretoria). Fica FORA de COORD_KEYS de propósito — não deve aparecer
 // nos lugares que iteram COORD_KEYS assumindo meta/positivação (mesma lógica de GESTOR_KEYS
@@ -1746,7 +1738,7 @@ const COORD_SALARIO_FIXO=new Set([]);
 // Clientes que não geram comissão (COMISSIONAR S/ = NÃO)
 const _SEM_COM=new Set(['FREEDOM TECH LTDA','FREEDOM TECH']);
 const clienteNaoComissiona=nome=>{if(!nome)return false;const n=nome.trim().toUpperCase();return _SEM_COM.has(n)||n.startsWith('NEW BLUETEX');};
-const METAS={'Igor Cater':[131,267,192,241,279,251,269,296,305,308,311,234],'Junior':[310,326,335,345,356,374,385,396,416,437,450,473],'Rosana':[541,429,502,547,591,597,633,645,658,671,685,479],'Vitor Valle':[122,96,134,139,140,150,153,169,172,177,213,217]};
+const METAS={"BR1":[672,696,694,788,870,848,902,941,963,979,996,1169],"BR2":[432,422,469,484,496,524,538,565,588,614,663,486]};
 GESTOR_KEYS.forEach(k=>{METAS[k]=METAS[k]||Array(12).fill(0);});
 METAS['Gerência'][new Date().getMonth()]=2000;
 const METAS_PADRAO=JSON.parse(JSON.stringify(METAS));
@@ -2970,13 +2962,13 @@ async function logout(){
 }
 
 function persistMetas(){
-  localStorage.setItem('clean-followup-metas',JSON.stringify(METAS));
+  localStorage.setItem('clean-followup-br-metas',JSON.stringify(METAS));
 }
 
 function loadMetasLocal(){
   metasLocaisCarregadas=false;
   try{
-    const saved=JSON.parse(localStorage.getItem('clean-followup-metas')||'null');
+    const saved=JSON.parse(localStorage.getItem('clean-followup-br-metas')||'null');
     if(saved)[...COORD_KEYS,...GESTOR_KEYS].forEach(c=>{
       if(Array.isArray(saved[c])&&saved[c].length===12){
         METAS[c]=saved[c].map(v=>Math.max(0,parseInt(v,10)||0));
@@ -3304,7 +3296,7 @@ function vdSkuDash(lista){
 
 const DASH_UF_NOMES={AC:'Acre',AL:'Alagoas',AP:'Amapa',AM:'Amazonas',BA:'Bahia',CE:'Ceara',DF:'Distrito Federal',ES:'Espirito Santo',GO:'Goias',MA:'Maranhao',MT:'Mato Grosso',MS:'Mato Grosso do Sul',MG:'Minas Gerais',PA:'Para',PB:'Paraiba',PR:'Parana',PE:'Pernambuco',PI:'Piaui',RJ:'Rio de Janeiro',RN:'Rio Grande do Norte',RS:'Rio Grande do Sul',RO:'Rondonia',RR:'Roraima',SC:'Santa Catarina',SP:'Sao Paulo',SE:'Sergipe',TO:'Tocantins'};
 const DASH_UFS=Object.keys(DASH_UF_NOMES);
-const DASH_CLIENTES_BR_UF=[["ALM DISTRIBUIDORA","MG","IGOR CATER"],["AMAZON","AM","VITOR VALLE"],["ARAUJO OLIVEIRA TAB LTDA","MS","VITOR VALLE"],["BE ROYAL","PR","ROSANA"],["BENTES OLIVEIRA COMERCIO","PA","VITOR VALLE"],["BM TAB BAURU","SP","ROSANA"],["BM TAB RIBEIRAO","SP","ROSANA"],["BM TAB SJC","SP","ROSANA"],["BM TAB SUMARE","SP","ROSANA"],["BRASIL TABACOS","GO","VITOR VALLE"],["BRASUR COMERCIO DE ALIMENTOS","RS","ROSANA"],["BROVALE","PR","ROSANA"],["CERENA PINTO SOUTO MAIOR","RR","VITOR VALLE"],["COM ATAC DE CIG SOUZA MRT","MG","IGOR CATER"],["CONCEITO PE","PE","MARCIO VIT"],["CONCEITO AL","AL","MARCIO VIT"],["DISTRIBUIDORA DE BEBIDAS JACU PESSEGO","SP","ROSANA"],["DMC DISTRIBUIDORA MINEIRA DE CIGARROS","MG","IGOR CATER"],["DUE VALLE","RS","ROSANA"],["DUE VALLE","SC","ROSANA"],["EAGLE PARANA","PR","ROSANA"],["EDIVANES","MG","IGOR CATER"],["EL PRIME MR DISTRIBUIDORA","SP","ROSANA"],["EURO TAB","DF","VITOR VALLE"],["EURO TABAGYN GO","GO","VITOR VALLE"],["FOLHA DOURADA TABACOS","MG","IGOR CATER"],["FREEDOM TECH LTDA","PR","ROSANA"],["GB CE","CE","MARCIO VIT"],["GB MA","MA","MARCIO VIT"],["GDL DISTRIBUIDORA DE ALIMENTOS","RN","MARCIO VIT"],["GB SP","SP","IGOR CATER"],["IMPERIAL COMERCIO DE BEBIDAS E ALIMENTOS","MG","IGOR CATER"],["J IZIDORIO","PA","VITOR VALLE"],["JC DISTRIBUIDORA","RJ","IGOR CATER"],["JK","MG","IGOR CATER"],["JOAO PEDRO","RJ","IGOR CATER"],["JOSE GRIJALVO DA SILVA MOREIRA","PA","VITOR VALLE"],["JUCELIO ARAUJO BARBOSA","SP","ROSANA"],["L L","DF","VITOR VALLE"],["LA DIST","MG","IGOR CATER"],["LEGAL DRNK","BA","MARCIO VIT"],["LH SANTOS","PR","ROSANA"],["LILIANE INEZ DE OLIVEIRA","MG","IGOR CATER"],["LUCINEIA DA SILVA MOURA LTDA","PA","VITOR VALLE"],["MAND DISTRIBUIDORA DE BEBIDAS LTDA","SC","ROSANA"],["MAP","PA","VITOR VALLE"],["MAPLE MG","MG","IGOR CATER"],["MARINGA COMERCIO E REPRESENTACOES LTDA","MT","VITOR VALLE"],["MARTA MG ANTIGO PEDRO HENRIQUE","MG","IGOR CATER"],["MAXWEL SILVA BARBORSA EMPORIO DO TABACO","MG","IGOR CATER"],["MG PRESENTES 25 DE MARCO MARIA","SP","ROSANA"],["MUCCI DISTRIBUIDORA DE TABACO LTDA","RR","VITOR VALLE"],["NAIARA","MG","IGOR CATER"],["NEUBER MACIEL FREITAS JUNIOR","MG","IGOR CATER"],["MP COMERCIO","RS","ROSANA"],["NEW MIX BA","BA","MARCIO VIT"],["NOVA IDEAL","MG","IGOR CATER"],["ORION DISTRIBUIDORA E TABACOS LTDA","MG","IGOR CATER"],["NEW BLUETEX","MG","IGOR CATER"],["PANTELAO PB","PB","MARCIO VIT"],["PORTO SEGURO MG","MG","IGOR CATER"],["REGIONAL DISTRIBUIDORA","MG","IGOR CATER"],["RJ FORTALEZA","CE","MARCIO VIT"],["RJ JUAZEIRO","CE","MARCIO VIT"],["RJ QUIXADA","CE","MARCIO VIT"],["RJ SAO LUIZ","MA","MARCIO VIT"],["RJ SOBRAL","CE","MARCIO VIT"],["SHELBY","MG","IGOR CATER"],["SOUSA SOUSA","AP","VITOR VALLE"],["TAB LM PORTO VELHO","RO","VITOR VALLE"],["TABANORTE","AC","VITOR VALLE"],["WINS DISTRIBUIDORA MAURICINHO","ES","IGOR CATER"],["ZRIOS BAHIA","BA","MARCIO VIT"],["ZRIOS GOIAS","GO","VITOR VALLE"],["GUIMARAES E CANDIDO","MG","IGOR CATER"],["NEW BLUETEX","AM","VITOR VALLE"],["NEW BLUETEX","SC","ROSANA"]];
+const DASH_CLIENTES_BR_UF=[["ALM DISTRIBUIDORA","MG","BR1"],["AMAZON","AM","BR2"],["ARAUJO OLIVEIRA TAB LTDA","MS","BR2"],["BE ROYAL","PR","BR1"],["BENTES OLIVEIRA COMERCIO","PA","BR2"],["BM TAB BAURU","SP","BR1"],["BM TAB RIBEIRAO","SP","BR1"],["BM TAB SJC","SP","BR1"],["BM TAB SUMARE","SP","BR1"],["BRASIL TABACOS","GO","BR2"],["BRASUR COMERCIO DE ALIMENTOS","RS","BR1"],["BROVALE","PR","BR1"],["CERENA PINTO SOUTO MAIOR","RR","BR2"],["COM ATAC DE CIG SOUZA MRT","MG","BR1"],["CONCEITO PE","PE","BR2"],["CONCEITO AL","AL","BR2"],["DISTRIBUIDORA DE BEBIDAS JACU PESSEGO","SP","BR1"],["DMC DISTRIBUIDORA MINEIRA DE CIGARROS","MG","BR1"],["DUE VALLE","RS","BR1"],["DUE VALLE","SC","BR1"],["EAGLE PARANA","PR","BR1"],["EDIVANES","MG","BR1"],["EL PRIME MR DISTRIBUIDORA","SP","BR1"],["EURO TAB","DF","BR2"],["EURO TABAGYN GO","GO","BR2"],["FOLHA DOURADA TABACOS","MG","BR1"],["FREEDOM TECH LTDA","PR","BR1"],["GB CE","CE","BR2"],["GB MA","MA","BR2"],["GDL DISTRIBUIDORA DE ALIMENTOS","RN","BR2"],["GB SP","SP","BR1"],["IMPERIAL COMERCIO DE BEBIDAS E ALIMENTOS","MG","BR1"],["J IZIDORIO","PA","BR2"],["JC DISTRIBUIDORA","RJ","BR1"],["JK","MG","BR1"],["JOAO PEDRO","RJ","BR1"],["JOSE GRIJALVO DA SILVA MOREIRA","PA","BR2"],["JUCELIO ARAUJO BARBOSA","SP","BR1"],["L L","DF","BR2"],["LA DIST","MG","BR1"],["LEGAL DRNK","BA","BR2"],["LH SANTOS","PR","BR1"],["LILIANE INEZ DE OLIVEIRA","MG","BR1"],["LUCINEIA DA SILVA MOURA LTDA","PA","BR2"],["MAND DISTRIBUIDORA DE BEBIDAS LTDA","SC","BR1"],["MAP","PA","BR2"],["MAPLE MG","MG","BR1"],["MARINGA COMERCIO E REPRESENTACOES LTDA","MT","BR2"],["MARTA MG ANTIGO PEDRO HENRIQUE","MG","BR1"],["MAXWEL SILVA BARBORSA EMPORIO DO TABACO","MG","BR1"],["MG PRESENTES 25 DE MARCO MARIA","SP","BR1"],["MUCCI DISTRIBUIDORA DE TABACO LTDA","RR","BR2"],["NAIARA","MG","BR1"],["NEUBER MACIEL FREITAS JUNIOR","MG","BR1"],["MP COMERCIO","RS","BR1"],["NEW MIX BA","BA","BR2"],["NOVA IDEAL","MG","BR1"],["ORION DISTRIBUIDORA E TABACOS LTDA","MG","BR1"],["NEW BLUETEX","MG","BR1"],["PANTELAO PB","PB","BR2"],["PORTO SEGURO MG","MG","BR1"],["REGIONAL DISTRIBUIDORA","MG","BR1"],["RJ FORTALEZA","CE","BR2"],["RJ JUAZEIRO","CE","BR2"],["RJ QUIXADA","CE","BR2"],["RJ SAO LUIZ","MA","BR2"],["RJ SOBRAL","CE","BR2"],["SHELBY","MG","BR1"],["SOUSA SOUSA","AP","BR2"],["TAB LM PORTO VELHO","RO","BR2"],["TABANORTE","AC","BR2"],["WINS DISTRIBUIDORA MAURICINHO","ES","BR1"],["ZRIOS BAHIA","BA","BR2"],["ZRIOS GOIAS","GO","BR2"],["GUIMARAES E CANDIDO","MG","BR1"],["NEW BLUETEX","AM","BR2"],["NEW BLUETEX","SC","BR1"]];
 function dashNormTxt(v){return String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/[^A-Z ]/g,'').trim();}
 function dashUfValida(uf){uf=String(uf||'').trim().toUpperCase();return DASH_UFS.includes(uf)?uf:'';}
 function dashNormClienteMapa(v){
@@ -3377,6 +3369,20 @@ function dashCaixasPorUf(lista){
     porUf[uf].clientes.set(key,atual);
   });
   return Object.values(porUf).map(r=>({uf:r.uf,nome:r.nome,cx:r.cx,pedidos:r.pedidos,clientes:r.clientes.size,clientesLista:Array.from(r.clientes.values()).sort((a,b)=>b.cx-a.cx)}));
+}
+function dashApuracaoBrHTML(lista){
+  const grupos=new Map();
+  (lista||[]).forEach(p=>{
+    const br=p.coordenador||'Sem responsável',uf=dashUfPedido(p)||'Sem UF';
+    const key=JSON.stringify([br,uf]);
+    if(!grupos.has(key))grupos.set(key,{br,uf,cx:0,clientes:new Map()});
+    const grupo=grupos.get(key),cx=dashMapVolumePedido(p);
+    const cliKey=String(p.cliente_id||p.cliente_nome||p.cliente||'');
+    const cli=grupo.clientes.get(cliKey)||{nome:p.cliente_nome||p.cliente||'Sem nome',cx:0};
+    cli.cx+=cx;grupo.cx+=cx;grupo.clientes.set(cliKey,cli);
+  });
+  const rows=[...grupos.values()].sort((a,b)=>a.br.localeCompare(b.br)||a.uf.localeCompare(b.uf));
+  return '<section class="panel"><div class="panel-title">Apuração por responsável, estado e cliente</div><div class="panel-note">'+MESES[mesAtual]+' '+anoAtual+' · abra um estado para conferir os clientes e as caixas vendidas.</div>'+rows.map(r=>'<details style="margin-top:12px"><summary>'+vdEsc(r.br)+' · '+vdEsc(r.uf)+' · '+vdFmtQtd(r.cx)+' cx</summary><div class="table-scroll"><table class="data-table"><thead><tr><th>Cliente</th><th>Caixas vendidas</th></tr></thead><tbody>'+[...r.clientes.values()].sort((a,b)=>b.cx-a.cx).map(c=>'<tr><td>'+vdEsc(c.nome)+'</td><td>'+vdFmtQtd(c.cx)+'</td></tr>').join('')+'</tbody></table></div></details>').join('')+(rows.length?'':'<div class="empty">Nenhuma venda no período.</div>')+'</section>';
 }
 function dashMapColor(cx,max){
   // ponytail: paleta própria (azul→teal) pro mapa, separada do roxo usado no resto da UI —
@@ -3690,6 +3696,7 @@ renderAdminDash=function(anoData){
       <section class="panel"><div class="panel-title-row"><div class="panel-title">Evolução de vendas realizadas</div><div class="panel-note">Cumprimento da meta em ${anoAtual}</div></div><div class="trend-bars"><div class="trend-meta-line" style="bottom:${trendMetaBottom}px"><span>100% meta</span></div>${trend.map((t,i)=>`<div class="trend-col"><div class="trend-volume">${t.vol.toLocaleString('pt-BR')} cx</div><div class="trend-value">${t.pct}%</div><div class="trend-bar" style="height:${Math.max(4,Math.round(t.pct/trendMax*185))}px;opacity:${i===mesAtual?1:.42}"></div><div class="trend-label">${t.label}</div></div>`).join('')}</div></section>
       <aside class="panel"><div class="panel-title-row"><div class="panel-title">Atenção hoje</div><div class="attention-count">${pendentes}</div></div><div class="attention-list">${pendingNames.slice(0,7).map(p=>`<div class="attention-row"><span><strong>${p.name}</strong><br><small style="color:var(--muted)">${p.coord}</small></span><span class="attention-count">Sem venda</span></div>`).join('')||'<div class="empty">Nenhuma pendência no período.</div>'}</div></aside>
     </div>
+    ${dashApuracaoBrHTML(vendasMes)}
     ${dashMapaEstadosPanelHTML(vendasMes,'Caixas vendidas por estado','Mapa do Brasil por UF em '+MESES[mesAtual]+' '+anoAtual)}
     <div class="dash-lower">
       <section class="panel"><div class="panel-title-row"><div class="panel-title">Performance por coordenador</div><div class="panel-note">${MESES[mesAtual]} ${anoAtual} · clique numa linha pra ver os clientes</div></div><div class="table-scroll"><table class="data-table"><thead><tr><th>Coordenador</th><th>Positivação</th><th>Volume vendido</th><th>Meta</th><th>Cumprimento</th><th>Tendência</th><th>Sem venda</th></tr></thead><tbody>${rows.map(r=>{
@@ -3748,6 +3755,7 @@ renderCoordDash=function(anoData){
       <section class="panel"><div class="panel-title-row"><div class="panel-title">Evolução de performance</div><div class="panel-note">Cumprimento da meta em ${anoAtual}</div></div><div class="trend-bars"><div class="trend-meta-line" style="bottom:${trendMetaBottom}px"><span>100% meta</span></div>${trend.map((t,i)=>`<div class="trend-col"><div class="trend-volume">${t.vol.toLocaleString('pt-BR')} cx</div><div class="trend-value">${t.pct}%</div><div class="trend-bar" style="height:${Math.max(4,Math.round(t.pct/trendMax*185))}px;opacity:${i===mesAtual?1:.42}"></div><div class="trend-label">${t.label}</div></div>`).join('')}</div></section>
       <aside class="panel"><div class="panel-title-row"><div class="panel-title">Atenção hoje</div><div class="attention-count">${pendentes.length+parciais.length}</div></div><div class="attention-list">${pendentes.slice(0,5).map(c=>`<div class="attention-row"><span><strong>${c.nome}</strong><br><small style="color:var(--muted)">Sem pedido no período</small></span><span class="attention-count">Pendente</span></div>`).join('')}${parciais.slice(0,3).map(c=>`<div class="attention-row"><span><strong>${c.nome}</strong><br><small style="color:var(--muted)">Mix de SKUs incompleto</small></span><span style="font-weight:800;color:var(--warning)">Parcial</span></div>`).join('')||(!pendentes.length?'<div class="empty">Nenhuma pendência no período.</div>':'')}</div></aside>
     </div>
+    ${dashApuracaoBrHTML(vendasDashboard)}
     ${dashMapaEstadosPanelHTML(vendasDashboard,'Caixas vendidas por estado','Mapa do Brasil da carteira em '+MESES[mesAtual]+' '+anoAtual)}
     <div class="dash-lower">
       <section class="panel"><div class="panel-title-row"><div class="panel-title">Minha carteira</div><div class="panel-note">${MESES[mesAtual]} ${anoAtual}</div></div><div class="table-scroll"><table class="data-table"><thead><tr><th>Cliente</th><th>Status</th><th>Volume</th><th>Mix de SKUs</th></tr></thead><tbody>${rows.map(c=>{const d=dadosLocais[c.nome]||{},vol=totCliD(dadosLocais,c.nome),mix=VD_SKUS.filter(sk=>(d[sk.toLowerCase()]||0)>0).length,status=vol>0?(mix===VD_SKUS.length?'Completo':'Parcial'):'Pendente';return`<tr><td class="table-name">${c.nome}</td><td><span class="badge badge-${status==='Completo'?'ok':status==='Parcial'?'parc':'sem'}">${status}</span></td><td>${vol.toLocaleString('pt-BR')} cx</td><td>${mix} de ${VD_SKUS.length}</td></tr>`;}).join('')||'<tr><td colspan="4" class="empty">Nenhum cliente ativo.</td></tr>'}</tbody></table></div></section>
@@ -5446,7 +5454,7 @@ async function forecastExcluir(id){
 
 // ===================== LOG DE AUDITORIA =====================
 function nomeUsuarioLog(u){
-  const labels={admin:'Leandro',vagner:'Vagner',fabiano:'Fabiano',diretoria:'Diretoria','Igor Cater':'Igor Cater','Junior':'Junior','Vitor Valle':'Vitor Valle','Rosana':'Rosana'};
+  const labels={admin:'Leandro',vagner:'Vagner',fabiano:'Fabiano',diretoria:'Diretoria',BR1:'BR1',BR2:'BR2'};
   return labels[u]||u||'Usuário';
 }
 async function auditLog(acao, descricao, detalhes, pedidoId){

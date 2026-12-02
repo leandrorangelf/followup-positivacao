@@ -28,8 +28,8 @@ module.exports = async function handler(req, res) {
   const isAdmin = coord === 'admin' || coord === 'vagner';
   const isDiretoria = coord === 'diretoria';
   const isFabianoUser = coord === 'fabiano';
-  const coordAtual = (isAdmin || isDiretoria || isFabianoUser) ? COORD_KEYS[0] : coord;
-  const cliCoordAtual = isAdmin ? COORD_KEYS[0] : coordAtual;
+  const coordAtual = coord === 'vagner' ? 'BR2' : (isAdmin || isDiretoria || isFabianoUser) ? COORD_KEYS[0] : coord;
+  const cliCoordAtual = coordAtual;
 
   const session = { user: coord, isAdmin, isDiretoria, coordAtual, cliCoordAtual };
   setSessionCookie(res, session);

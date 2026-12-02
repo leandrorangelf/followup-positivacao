@@ -12,6 +12,20 @@ test('notificar() with no destinatarios makes no requests', async () => {
   assert.equal(called, false);
 });
 
+test('BR portfolios deliver notifications to the existing management logins without duplicates', async () => {
+  process.env.SUPABASE_SERVICE_ROLE_KEY = 'test-key';
+  delete process.env.VAPID_PUBLIC_KEY;
+  delete process.env.VAPID_PRIVATE_KEY;
+  delete process.env.VAPID_SUBJECT;
+  let rows;
+  global.fetch = async (_, opts) => {
+    rows = JSON.parse(opts.body);
+    return { ok: true, text: async () => '[]' };
+  };
+  await notificar(['BR1', 'BR2', 'admin'], 'pedido_criado', 'Pedido', '', '/vendas');
+  assert.deepEqual(rows.map(r => r.usuario), ['admin', 'vagner']);
+});
+
 test('notificar() inserts one row per usuario and skips push when VAPID is not configured', async () => {
   process.env.SUPABASE_SERVICE_ROLE_KEY = 'test-key';
   delete process.env.VAPID_PUBLIC_KEY;

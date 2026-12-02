@@ -9,7 +9,8 @@ function ensureVapid() {
 }
 
 async function notificar(usuarios, tipo, titulo, corpo, url) {
-  const lista = [...new Set((usuarios || []).filter(Boolean))];
+  const responsaveis = { BR1: 'admin', BR2: 'vagner' };
+  const lista = [...new Set((usuarios || []).filter(Boolean).map(u => responsaveis[u] || u))];
   if (!lista.length) return;
 
   const rows = lista.map((usuario) => ({ usuario, tipo, titulo, corpo: corpo || null, url: url || null }));
