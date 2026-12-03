@@ -113,6 +113,16 @@ const GENERIC_TABLES = {
     GET: () => true,
     PATCH: (s) => isAdminLiteral(s) || isVagner(s),
   },
+  // Contas a receber dos pedidos OFF: uso exclusivo do admin. Sem PATCH/DELETE de
+  // propósito — o histórico só cresce; erro se corrige com um movimento de estorno.
+  cr_parcelas: {
+    GET: isAdminLiteral,
+    POST: isAdminLiteral,
+  },
+  cr_movimentos: {
+    GET: isAdminLiteral,
+    POST: isAdminLiteral,
+  },
   pedidos_vendas: {
     GET: () => true,
   },
