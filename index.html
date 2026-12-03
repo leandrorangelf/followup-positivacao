@@ -720,16 +720,16 @@ body.tv-mode #app-shell,body.tv-mode .screen:not(#s-tv),body.tv-mode #toast{disp
 .cr-cab h1{font-size:20px;font-weight:650}
 .cr-sub{color:#a9b4d0;font-size:13px;margin-top:2px}
 .cr-totais{display:flex;flex-wrap:wrap;margin-top:18px;border-top:1px solid rgba(255,255,255,.12);min-height:90px}
-.cr-tot{flex:1 1 170px;padding:14px 0 16px;margin-right:22px;border:0;border-bottom:3px solid transparent;background:none;color:inherit;text-align:left;font:inherit}
+.cr-tot{flex:1 1 140px;padding:14px 0 16px;margin-right:16px;border:0;border-bottom:3px solid transparent;background:none;color:inherit;text-align:left;font:inherit}
 button.cr-tot{cursor:pointer}button.cr-tot:hover,button.cr-tot.on{border-bottom-color:#fff}
 .cr-tot span,.cr-tot small{display:block;color:#a9b4d0;font-size:12.5px}
-.cr-tot b{display:block;font-size:24px;font-weight:600;margin-top:3px;white-space:nowrap}
+.cr-tot b{display:block;font-size:22px;font-weight:600;margin-top:3px;white-space:nowrap}
 .cr-tot.v b{color:#ff9d94}.cr-tot.h b{color:#ffd27a}
 .cr-main{padding:18px 28px 40px}
 .cr-barra{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
 .cr-barra label{color:#667089;font-size:12.5px;display:flex;gap:6px;align-items:center}
 .cr-campo{height:36px;border:1px solid #ccd2df;border-radius:6px;background:#fff;padding:0 11px;font:inherit;font-size:14px;color:#14203a}
-.cr-acao{height:32px;padding:0 12px;font-size:13px;cursor:pointer;border:1px solid #ccd2df;border-radius:5px;background:#fff;color:#14203a;font-family:inherit;white-space:nowrap}
+.cr-acao{height:32px;padding:0 9px;font-size:13px;cursor:pointer;border:1px solid #ccd2df;border-radius:5px;background:#fff;color:#14203a;font-family:inherit;white-space:nowrap}
 .cr-acao.pri{background:#4b35b8;border-color:#4b35b8;color:#fff}.cr-acao:disabled{opacity:.5;cursor:default}
 .cr-link{border:0;background:none;color:#4b35b8;cursor:pointer;padding:0;font:inherit;font-weight:600}
 .cr-visoes{display:flex;gap:24px;border-bottom:1px solid #ccd2df;margin-bottom:16px}
@@ -742,7 +742,7 @@ button.cr-tot{cursor:pointer}button.cr-tot:hover,button.cr-tot.on{border-bottom-
 .cr-tabela{width:100%;border-collapse:separate;border-spacing:0;font-size:13.5px;min-width:820px}
 .cr-tabela th{position:sticky;top:0;z-index:2;background:#fafbfd;font-weight:600;font-size:12px;color:#667089;text-align:left;padding:10px 12px;border-bottom:1px solid #ccd2df;white-space:nowrap}
 .cr-tabela td{padding:9px 12px;border-bottom:1px solid #e3e7ef;white-space:nowrap;vertical-align:middle}
-.cr-tabela .num{text-align:right}.cr-tabela td.txt{white-space:normal}
+.cr-tabela .num{text-align:right}.cr-tabela td.txt{white-space:normal}.cr-tabela td.cr-cli{min-width:150px}
 .cr-tabela small{display:block;color:#667089;font-size:12px}
 .cr-tabela tbody tr:hover td{background:#f7f6fd}
 .cr-tabela tr.abre{cursor:pointer}
@@ -750,11 +750,11 @@ button.cr-tot{cursor:pointer}button.cr-tot:hover,button.cr-tot.on{border-bottom-
 .cr-tabela tbody tr.grupo.atrasada td{background:#fbeceb;color:#a8201a}.cr-tabela tbody tr.grupo.hoje td{background:#fdf1da;color:#8a5300}
 .cr-tabela tfoot td{position:sticky;bottom:0;background:#14203a;color:#fff;font-weight:650;border:0;padding:12px}
 .cr-tabela tr.anulado td{color:#667089;text-decoration:line-through}
-.cr-folha .cr-tabela{min-width:1100px}
+.cr-folha .cr-tabela{min-width:880px;font-size:13px}.cr-folha .cr-tabela th,.cr-folha .cr-tabela td{padding-left:8px;padding-right:8px}
 .cr-st{font-weight:600;font-size:12.5px;color:#667089}.cr-st.atrasada,.cr-verm{color:#a8201a}.cr-st.hoje{color:#8a5300}.cr-st.paga,.cr-verde{color:#11663a}
 .cr-data{border:0;border-bottom:1px dashed #9aa3b8;background:none;cursor:pointer;font:inherit;color:inherit;padding:0}
 .cr-lanc{display:flex;gap:6px;align-items:center}
-.cr-lanc input{width:112px;height:32px;text-align:right;border:1px solid #ccd2df;border-radius:5px;padding:0 9px;background:#fffef6;font:inherit}
+.cr-lanc input{width:96px;height:32px;text-align:right;border:1px solid #ccd2df;border-radius:5px;padding:0 9px;background:#fffef6;font:inherit}
 .cr-lanc input[type=date]{width:150px;text-align:left;background:#fff}
 .cr-ficha{background:#fff;border:1px solid #e3e7ef;border-left:4px solid #101c38;border-radius:8px;margin-bottom:16px;overflow:hidden}
 .cr-ficha-cab{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;padding:14px}
@@ -2065,7 +2065,7 @@ function crOpcoes(id,primeira,valores,atual){
 function crVer(visao){crVisao=visao;crRender();}
 function crEscolher(nome){
   crCliente=nome||'';crSelecionadas=new Set();
-  g('cr-f-coord').value='';g('cr-f-sit').value=crCliente?'todas':'aberto';g('cr-f-atraso').value='';g('cr-f-de').value='';g('cr-f-ate').value='';g('cr-historico').innerHTML='';
+  g('cr-f-coord').value='';g('cr-f-sit').value=crCliente?'todas':'aberto';g('cr-f-atraso').value='';g('cr-f-de').value='';g('cr-f-ate').value='';g('cr-historico').innerHTML='';g('cr-corpo').scrollLeft=0;
   crRender();window.scrollTo(0,0);
 }
 // Os cliques nas tabelas passam o índice, nunca o nome do cliente dentro do atributo.
@@ -2233,15 +2233,16 @@ function crDesenharDevedores(d){
 }
 
 function crDesenharParcelas(linhas,visiveis){
+  const vao=crCliente?3:4;
   const alerta=new Set(crDados.alertas.map(a=>a.parcela_id));
   const colunas=l=>'<td class="num">'+crFmt(crSoma(l.filter(x=>x.sit.status!=='cancelada'),x=>CR.cent(x.parcela.valor_original)))+'</td><td class="num">'+crFmt(crSoma(l,x=>x.sit.pago))+'</td><td class="num">'+crFmt(crSoma(l,x=>x.sit.saldo))+'</td>';
   const linha=({parcela:x,sit:t})=>{
     const id=vdEsc(x.id);
     const quando=t.status==='atrasada'?crDias(-t.dias)+' em atraso':t.status==='a_vencer'?(t.dias===1?'Falta 1 dia':'Faltam '+t.dias+' dias'):CR_STATUS[t.status];
     return '<tr><td class="cr-nao-imprime">'+(t.saldo>0?'<input type="checkbox" class="cr-sel" aria-label="Selecionar parcela" '+(crSelecionadas.has(x.id)?'checked':'')+' onchange="crSelecionar(\''+id+'\',this.checked)">':'')+'</td>'+
-      '<td id="cr-venc-'+id+'">'+(t.saldo>0?'<button class="cr-data" title="Combinar nova data" onclick="crEditarData(\''+id+'\')">'+crData(t.vencimento)+'</button>':crData(t.vencimento))+'</td>'+
-      '<td><span class="cr-st '+t.status+'">'+quando+'</span>'+(t.parcial?'<small>parcial</small>':'')+'</td>'+
-      '<td>'+(alerta.has(x.id)?'⚠️ ':'')+'<button class="cr-link" onclick="crEscolherN('+crIndice(x.cliente_nome)+')">'+vdEsc(x.cliente_nome)+'</button><small>'+vdEsc(x.coordenador||'')+'</small></td>'+
+      '<td>'+(crCliente&&alerta.has(x.id)?'⚠️ ':'')+'<div id="cr-venc-'+id+'">'+(t.saldo>0?'<button class="cr-data" title="Combinar nova data" onclick="crEditarData(\''+id+'\')">'+crData(t.vencimento)+'</button>':crData(t.vencimento))+'</div>'+
+      '<small class="cr-st '+t.status+'">'+quando+(t.parcial?' · parcial':'')+'</small></td>'+
+      (crCliente?'':'<td class="txt cr-cli">'+(alerta.has(x.id)?'⚠️ ':'')+'<button class="cr-link" onclick="crEscolherN('+crIndice(x.cliente_nome)+')">'+vdEsc(x.cliente_nome)+'</button><small>'+vdEsc(x.coordenador||'')+'</small></td>')+
       '<td>'+crData(x.data_entrega)+(x.data_faturamento?'<small>faturado '+crData(x.data_faturamento)+'</small>':'')+'</td>'+
       '<td>'+Number(x.num)+' de '+Number(x.qtd)+'</td><td class="num">'+crFmt(CR.cent(x.valor_original))+'</td><td class="num">'+crFmt(t.pago)+'</td><td class="num"><strong>'+crFmt(t.saldo)+'</strong></td>'+
       '<td class="cr-nao-imprime">'+(t.saldo>0?'<div class="cr-lanc"><input id="cr-v-'+id+'" inputmode="decimal" placeholder="0,00" aria-label="Valor recebido hoje" onkeydown="if(event.key===\'Enter\')crPagarParcela(\''+id+'\')"><button class="cr-acao pri" id="cr-pg-'+id+'" onclick="crPagarParcela(\''+id+'\')">Lançar</button><button class="cr-acao" title="Preenche o saldo inteiro" onclick="crTudo(\''+id+'\')">Tudo</button></div>':'')+'</td>'+
@@ -2249,11 +2250,11 @@ function crDesenharParcelas(linhas,visiveis){
   };
   const corpo=CR_GRUPOS.map(([k,nome])=>{
     const l=linhas.filter(x=>CR.faixa(x.sit)===k);
-    return !l.length?'':'<tr class="grupo '+k+'"><td class="cr-nao-imprime"></td><td colspan="5">'+nome+' · '+l.length+'</td>'+colunas(l)+'<td class="cr-nao-imprime" colspan="2"></td></tr>'+l.map(linha).join('');
+    return !l.length?'':'<tr class="grupo '+k+'"><td class="cr-nao-imprime"></td><td colspan="'+vao+'">'+nome+' · '+l.length+'</td>'+colunas(l)+'<td class="cr-nao-imprime" colspan="2"></td></tr>'+l.map(linha).join('');
   }).join('');
-  g('cr-corpo').innerHTML='<table class="cr-tabela"><thead><tr><th class="cr-nao-imprime"><input type="checkbox" aria-label="Selecionar todas" '+(visiveis.size&&crSelecionadas.size===visiveis.size?'checked':'')+' onchange="crSelecionarTodas(this.checked)"></th><th>Vencimento</th><th>Situação</th><th>Cliente</th><th>Cliente recebeu</th><th>Parcela</th><th class="num">Valor</th><th class="num">Pago</th><th class="num">Saldo</th><th class="cr-nao-imprime">Lançar pagamento hoje (R$)</th><th class="cr-nao-imprime"></th></tr></thead><tbody>'+
-    (corpo||'<tr><td colspan="11" class="cr-vazio">Nenhuma parcela com esses filtros.</td></tr>')+
-    '</tbody><tfoot><tr><td class="cr-nao-imprime"></td><td colspan="5">Total do que está na tela · '+linhas.length+' parcela'+(linhas.length===1?'':'s')+'</td>'+colunas(linhas)+'<td class="cr-nao-imprime" colspan="2"></td></tr></tfoot></table>';
+  g('cr-corpo').innerHTML='<table class="cr-tabela"><thead><tr><th class="cr-nao-imprime"><input type="checkbox" aria-label="Selecionar todas" '+(visiveis.size&&crSelecionadas.size===visiveis.size?'checked':'')+' onchange="crSelecionarTodas(this.checked)"></th><th>Vencimento</th>'+(crCliente?'':'<th>Cliente</th>')+'<th>Recebido em</th><th>Parcela</th><th class="num">Valor</th><th class="num">Pago</th><th class="num">Saldo</th><th class="cr-nao-imprime">Receber hoje (R$)</th><th class="cr-nao-imprime"></th></tr></thead><tbody>'+
+    (corpo||'<tr><td colspan="'+(vao+6)+'" class="cr-vazio">Nenhuma parcela com esses filtros.</td></tr>')+
+    '</tbody><tfoot><tr><td class="cr-nao-imprime"></td><td colspan="'+vao+'">Total do que está na tela · '+linhas.length+' parcela'+(linhas.length===1?'':'s')+'</td>'+colunas(linhas)+'<td class="cr-nao-imprime" colspan="2"></td></tr></tfoot></table>';
 }
 function crEditarData(parcelaId){
   const x=crParcela(parcelaId),celula=g('cr-venc-'+parcelaId);if(!x||!celula)return;
