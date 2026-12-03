@@ -173,7 +173,8 @@
       const faturado = faturadoCentavos(p);
       const remessa = !manual && r.ok ? r.remessas.find((m) => m.chave === x.remessa_chave) : null;
       if (faturado <= 0 || (!manual && r.ok && !remessa)) return 'revertido';
-      if (lancadoCentavos(p.id, parcelas, movimentos) > faturado + 1) return 'valor';
+      // Com a entrega identificada, a comparação é só dela (abaixo): o total do pedido acusaria parcelas certas.
+      if (!remessa && lancadoCentavos(p.id, parcelas, movimentos) > faturado + 1) return 'valor';
       if (remessa) {
         const soma = parcelas.filter((y) => y.pedido_id === p.id && y.remessa_chave === x.remessa_chave)
           .reduce((s, y) => s + cent(y.valor_original), 0);

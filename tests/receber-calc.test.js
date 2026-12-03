@@ -182,3 +182,14 @@ test('relançar após cancelar não repete a chave anterior', () => {
   assert.notEqual(a.chave, b.chave);
   assert.equal(b.valorCentavos, 30000);
 });
+
+test('reverter e refaturar alerta só a remessa revertida, não a que continua válida', () => {
+  const T3 = '2026-11-16T15:00:00.000Z';
+  const antes = ped({ faturamento_historico: duasEtapas });
+  const parcelas = CR.sincronizar([antes], [], []).criar.map((x, i) => ({ ...x, id: `y${i}` }));
+  const revertido = ped({ faturamento_historico: [duasEtapas[0]], pedidos_vendas_itens: [item({ qty_faturada: 1 })] });
+  assert.deepEqual(CR.alertas([revertido], parcelas, []), [{ parcela_id: 'y1', motivo: 'revertido' }]);
+  const refaturado = ped({ faturamento_historico: [duasEtapas[0], { ts: T3, itens: [{ id: 'a', qty_faturada: 1 }] }] });
+  const todas = [...parcelas, ...CR.sincronizar([refaturado], parcelas, []).criar.map((x) => ({ ...x, id: 'w' }))];
+  assert.deepEqual(CR.alertas([refaturado], todas, []), [{ parcela_id: 'y1', motivo: 'revertido' }]);
+});

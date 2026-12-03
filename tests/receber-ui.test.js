@@ -45,3 +45,7 @@ test('contas a receber nunca editam nem apagam registros', () => {
   const bloco = html.slice(i, html.indexOf('// ── PREMIAÇÃO', i));
   assert.doesNotMatch(bloco, /method:'(PATCH|DELETE)'/);
 });
+
+test('falha ao criar parcelas na conferência recarrega antes de permitir repetir', () => {
+  assert.match(corpo('crConferir'), /catch\(e\)\{[^}]*await crCarregar\(\);crAbrirConferir\(\);/);
+});

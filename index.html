@@ -2135,7 +2135,7 @@ async function crConferir(pedidoId,dataEntrega){
     toast('Parcelas criadas','ok');
     await crCarregar();
     crAbrirConferir();
-  }catch(e){console.error(e);toast('Não foi possível criar as parcelas','error',4000);}
+  }catch(e){console.error(e);toast('Não foi possível criar as parcelas','error',4000);await crCarregar();crAbrirConferir();}
   finally{crSalvando=false;if(botao)botao.disabled=false;}
 }
 
