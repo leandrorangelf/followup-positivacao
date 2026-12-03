@@ -100,7 +100,8 @@
 
   function remessaManual(p, dataEntrega, parcelas, movimentos) {
     const lancado = lancadoCentavos(p.id, parcelas, movimentos);
-    return { chave: `manual:${dataEntrega}:${lancado}`, dataEntrega, valorCentavos: Math.max(0, faturadoCentavos(p) - lancado) };
+    const anteriores = parcelas.filter((x) => x.pedido_id === p.id).length;
+    return { chave: `manual:${dataEntrega}:${lancado}:${anteriores}`, dataEntrega, valorCentavos: Math.max(0, faturadoCentavos(p) - lancado) };
   }
 
   const chaveParcela = (x) => `${x.pedido_id}|${x.remessa_chave}|${x.num}`;
@@ -114,11 +115,13 @@
     for (const p of pedidos.filter(consideravel)) {
       const manual = temManual(p.id, parcelas);
       const r = manual ? { ok: false, motivo: 'saldo_novo' } : remessas(p);
-      if (r.ok) {
-        for (const rem of r.remessas) criar.push(...parcelar(p, rem).filter((x) => !existentes.has(chaveParcela(x))));
-      } else if (faturadoCentavos(p) > lancadoCentavos(p.id, parcelas, movimentos) + 1) {
-        conferir.push({ pedido: p, motivo: r.motivo });
-      }
+      const novas = r.ok
+        ? r.remessas.flatMap((rem) => parcelar(p, rem)).filter((x) => !existentes.has(chaveParcela(x)))
+        : [];
+      criar.push(...novas);
+      // Todo valor faturado sem parcela ativa (sem data, cancelada, alterada) aparece em "Conferir".
+      const coberto = lancadoCentavos(p.id, parcelas, movimentos) + novas.reduce((s, x) => s + cent(x.valor_original), 0);
+      if (faturadoCentavos(p) > coberto + 1) conferir.push({ pedido: p, motivo: r.ok ? 'saldo_novo' : r.motivo });
     }
     return { criar, conferir };
   }

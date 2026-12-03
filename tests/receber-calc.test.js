@@ -93,7 +93,7 @@ test('remessa manual lança só o que falta, ignorando parcela cancelada', () =>
   ];
   const movs = [{ id: '1', parcela_id: 'c', tipo: 'cancelamento', valor: 0 }];
   assert.deepEqual(CR.remessaManual(ped(), '2026-11-05', parcelas, movs),
-    { chave: 'manual:2026-11-05:10000', dataEntrega: '2026-11-05', valorCentavos: 20000 });
+    { chave: 'manual:2026-11-05:10000:2', dataEntrega: '2026-11-05', valorCentavos: 20000 });
 });
 
 test('pedido IN ou excluído é ignorado', () => {
@@ -166,4 +166,19 @@ test('alerta mantido ou parcela cancelada não reaparece', () => {
   const p = ped({ deleted_at: T1 });
   assert.deepEqual(CR.alertas([p], [parc()], [mov('1', 'anotacao', { texto: 'ALERTA MANTIDO: excluido' })]), []);
   assert.deepEqual(CR.alertas([p], [parc()], [mov('1', 'cancelamento')]), []);
+});
+
+test('valor de parcela cancelada volta para conferir em vez de sumir', () => {
+  const [gerada] = CR.sincronizar([ped()], [], []).criar;
+  const r = CR.sincronizar([ped()], [{ ...gerada, id: 'x' }], [mov('1', 'cancelamento')]);
+  assert.equal(r.criar.length, 0);
+  assert.equal(r.conferir[0].motivo, 'saldo_novo');
+});
+
+test('relançar após cancelar não repete a chave anterior', () => {
+  const a = CR.remessaManual(ped(), '2026-11-05', [], []);
+  const cancelada = { id: 'x', pedido_id: 'p1', remessa_chave: a.chave, num: 1, valor_original: 300 };
+  const b = CR.remessaManual(ped(), '2026-11-05', [cancelada], [mov('1', 'cancelamento')]);
+  assert.notEqual(a.chave, b.chave);
+  assert.equal(b.valorCentavos, 30000);
 });

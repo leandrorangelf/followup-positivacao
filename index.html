@@ -2018,6 +2018,152 @@ function crAtualizarLote(){
 }
 function crFecharModal(){const m=g('modal-cr');if(m)m.classList.remove('open');}
 
+let crSalvando=false,crForm=null;
+const CR_TIPOS={pagamento:'Pagamento',juros:'Juros',desconto:'Desconto',nova_data:'Nova data',anotacao:'Anotação',perda:'Perda',cancelamento:'Cancelamento',estorno:'Estorno'};
+const CR_MOTIVOS={distribuidora:'Distribuidora: não passa pelo faturamento',sem_data:'Sem data de faturamento confiável',historico_nao_bate:'Pedido editado depois de faturado',saldo_novo:'Há valor faturado sem parcela'};
+const CR_ALERTAS={excluido:'Pedido excluído',revertido:'Faturamento revertido',valor:'Valor do pedido mudou',prazo:'Prazo do pedido mudou'};
+const crParcela=id=>crDados.parcelas.find(x=>x.id===id);
+const crDesc=x=>vdEsc(x.cliente_nome)+' · parcela '+Number(x.num)+'/'+Number(x.qtd)+' · '+crFmt(CR.cent(x.valor_original));
+function crModal(html){g('cr-modal').innerHTML=html;g('modal-cr').classList.add('open');}
+const crCampo=(rotulo,input)=>'<div class="vd-field"><label>'+rotulo+'</label>'+input+'</div>';
+
+function crAbrirAcao(parcelaId,tipo){
+  const x=crParcela(parcelaId);if(!x)return;
+  const t=CR.situacao(x,crDados.movimentos,crHoje());
+  // O id é gerado aqui: se a rede cair depois de gravar, repetir o envio não duplica o lançamento.
+  crForm={id:crypto.randomUUID(),parcelaId,tipo};
+  const comValor=['pagamento','juros','desconto','perda'].includes(tipo);
+  const sugestao=(tipo==='pagamento'||tipo==='perda')?(t.saldo/100).toFixed(2).replace('.',','):'';
+  const rotuloTexto=tipo==='anotacao'?'Anotação':(tipo==='perda'||tipo==='cancelamento')?'Motivo':'Observação (opcional)';
+  crModal('<div class="modal-title">'+CR_TIPOS[tipo]+'</div><div class="modal-sub">'+crDesc(x)+' · saldo '+crFmt(t.saldo)+' · vence '+crData(t.vencimento)+'</div>'+
+    (comValor?crCampo('Valor (R$)','<input id="cr-valor" inputmode="decimal" value="'+sugestao+'">'):'')+
+    (tipo==='nova_data'?crCampo('Novo vencimento','<input type="date" id="cr-novo-venc">'):'')+
+    crCampo('Data','<input type="date" id="cr-data" value="'+crHoje()+'" max="'+crHoje()+'">')+
+    crCampo(rotuloTexto,'<textarea id="cr-texto"></textarea>')+
+    '<div class="cr-barra"><button class="vd-btn vd-btn-out" onclick="crFecharModal()">Cancelar</button><button class="vd-btn vd-btn-pri" id="cr-salvar" onclick="crSalvarMovimento()">Salvar</button></div>');
+}
+
+async function crSalvarMovimento(){
+  if(crSalvando)return;
+  const f=crForm,x=f&&crParcela(f.parcelaId);if(!x)return;
+  const t=CR.situacao(x,crDados.movimentos,crHoje());
+  const valor=g('cr-valor')?vdParseValor(g('cr-valor').value):0;
+  const data=g('cr-data').value,texto=g('cr-texto').value.trim(),novo=g('cr-novo-venc')?g('cr-novo-venc').value:null;
+  if(g('cr-valor')&&!(valor>0)){toast('Informe um valor maior que zero','error');return}
+  if(['pagamento','desconto','perda'].includes(f.tipo)&&CR.cent(valor)>t.saldo){toast('Valor maior que o saldo da parcela','error');return}
+  if(!data||data>crHoje()){toast('Informe uma data que não seja futura','error');return}
+  if(f.tipo==='nova_data'&&!novo){toast('Informe o novo vencimento','error');return}
+  if(['anotacao','perda','cancelamento'].includes(f.tipo)&&!texto){toast('Escreva a anotação ou o motivo','error');return}
+  await crEnviar([{id:f.id,parcela_id:x.id,tipo:f.tipo,valor:CR.cent(valor)/100,data,novo_vencimento:novo,texto:texto||null,estorna_id:null}],'cr-salvar');
+}
+
+// Única porta de gravação de movimentos. 409 = já estava gravado.
+async function crEnviar(movimentos,botaoId){
+  if(crSalvando)return false;
+  crSalvando=true;
+  const botao=botaoId&&g(botaoId);if(botao)botao.disabled=true;
+  try{
+    const r=await crGravar('cr_movimentos',movimentos);
+    if(!r.ok&&r.status!==409)throw new Error('movimento: '+r.status);
+    crSelecionadas=new Set();crForm=null;crFecharModal();
+    toast(r.ok?'Salvo':'Esse lançamento já estava registrado',r.ok?'ok':'info');
+    await crCarregar();
+    return true;
+  }catch(e){
+    console.error(e);toast('Não foi possível salvar. Tente de novo.','error',4000);return false;
+  }finally{crSalvando=false;if(botao)botao.disabled=false;}
+}
+
+function crAbrirHistorico(parcelaId){
+  const x=crParcela(parcelaId);if(!x)return;
+  const t=CR.situacao(x,crDados.movimentos,crHoje()),id=vdEsc(x.id);
+  const movs=crDados.movimentos.filter(m=>m.parcela_id===x.id).sort((a,b)=>String(a.created_at||'').localeCompare(String(b.created_at||'')));
+  const validos=new Set(CR.movimentosValidos(movs).map(m=>m.id));
+  const linhas=movs.map(m=>{
+    const vale=validos.has(m.id);
+    return '<div class="cr-item" style="'+(!vale&&m.tipo!=='estorno'?'text-decoration:line-through;opacity:.6':'')+'"><strong>'+CR_TIPOS[m.tipo]+'</strong> · '+crData(m.data)+
+      (CR.cent(m.valor)?' · '+crFmt(CR.cent(m.valor)):'')+(m.novo_vencimento?' · vence '+crData(m.novo_vencimento):'')+
+      (m.texto?'<div>'+vdEsc(m.texto)+'</div>':'')+
+      (vale?'<div class="cr-barra"><button class="cr-acao" onclick="crEstornar(\''+vdEsc(m.id)+'\')">Estornar</button></div>':'')+'</div>';
+  }).join('');
+  const acoes=t.status==='cancelada'?['anotacao']:t.saldo>0?['pagamento','nova_data','anotacao','juros','desconto','perda','cancelamento']:['anotacao','juros','cancelamento'];
+  crModal('<div class="modal-title">Histórico</div><div class="modal-sub">'+crDesc(x)+' · saldo '+crFmt(t.saldo)+'<br>Entrega '+crData(x.data_entrega)+' · vencimento original '+crData(x.vencimento_original)+'</div>'+
+    (linhas||'<div class="cr-item">Nenhum movimento ainda.</div>')+
+    '<div class="cr-barra" style="margin-top:12px">'+acoes.map(a=>'<button class="cr-acao" onclick="crAbrirAcao(\''+id+'\',\''+a+'\')">'+CR_TIPOS[a]+'</button>').join('')+'<button class="cr-acao" onclick="crFecharModal()">Fechar</button></div>');
+}
+
+async function crEstornar(movId){
+  const m=crDados.movimentos.find(y=>y.id===movId);if(!m||m.tipo==='estorno')return;
+  if(!confirm('Estornar este lançamento de '+CR_TIPOS[m.tipo].toLowerCase()+'? Ele continua no histórico, mas deixa de valer.'))return;
+  await crEnviar([{id:crypto.randomUUID(),parcela_id:m.parcela_id,tipo:'estorno',valor:0,data:crHoje(),novo_vencimento:null,texto:null,estorna_id:m.id}]);
+}
+
+async function crBaixaLote(){
+  if(crSalvando)return;
+  const linhas=crLinhas().filter(l=>crSelecionadas.has(l.parcela.id)&&l.sit.saldo>0);
+  if(!linhas.length)return;
+  const hoje=crHoje(),unica=g('cr-lote-data').value;
+  if(unica>hoje){toast('A data do pagamento não pode ser futura','error');return}
+  if(!confirm('Marcar '+linhas.length+' parcela(s) como pagas, no total de '+crFmt(crTotalSelecionado())+'?'))return;
+  const ok=await crEnviar(linhas.map(l=>({id:crypto.randomUUID(),parcela_id:l.parcela.id,tipo:'pagamento',valor:l.sit.saldo/100,
+    data:unica||(l.sit.vencimento<hoje?l.sit.vencimento:hoje),novo_vencimento:null,texto:'Baixa em lote',estorna_id:null})),'cr-lote-btn');
+  if(!ok)await crCarregar();
+}
+
+function crAbrirConferir(){
+  if(!crDados.ok)return;
+  crModal('<div class="modal-title">Conferir</div><div class="modal-sub">Valores faturados que ainda não viraram parcela. Informe a data da entrega.</div>'+
+    (crDados.conferir.map(({pedido:p,motivo})=>{
+      const id=vdEsc(p.id),falta=CR.remessaManual(p,crHoje(),crDados.parcelas,crDados.movimentos).valorCentavos;
+      return '<div class="cr-item"><strong>'+vdEsc(p.cliente_nome)+'</strong> · '+crFmt(falta)+' · '+vdEsc(vdPrazoLabel(p))+'<div>'+CR_MOTIVOS[motivo]+(p.created_at?' · pedido de '+crData(CR.dataSP(p.created_at)):'')+'</div>'+
+        '<div class="cr-barra"><input type="date" class="client-filter" id="cr-conf-'+id+'" max="'+crHoje()+'"><button class="cr-acao" id="cr-conf-btn-'+id+'" onclick="crConferir(\''+id+'\',g(\'cr-conf-'+id+'\').value)">Criar parcelas</button></div></div>';
+    }).join('')||'<div class="cr-item">Nada para conferir.</div>')+
+    '<div class="cr-barra" style="margin-top:12px"><button class="cr-acao" onclick="crFecharModal()">Fechar</button></div>');
+}
+
+async function crConferir(pedidoId,dataEntrega){
+  if(crSalvando)return;
+  const p=crDados.pedidos.find(y=>y.id===pedidoId);if(!p)return;
+  if(!dataEntrega||dataEntrega>crHoje()){toast('Informe a data da entrega (não pode ser futura)','error');return}
+  const novas=CR.parcelar(p,CR.remessaManual(p,dataEntrega,crDados.parcelas,crDados.movimentos));
+  if(!novas.length){toast('Não há valor a lançar neste pedido','info');return}
+  crSalvando=true;
+  const botao=g('cr-conf-btn-'+pedidoId);if(botao)botao.disabled=true;
+  try{
+    const r=await crGravar('cr_parcelas',novas);
+    if(!r.ok&&r.status!==409)throw new Error('conferir: '+r.status);
+    toast('Parcelas criadas','ok');
+    await crCarregar();
+    crAbrirConferir();
+  }catch(e){console.error(e);toast('Não foi possível criar as parcelas','error',4000);}
+  finally{crSalvando=false;if(botao)botao.disabled=false;}
+}
+
+function crAbrirAlertas(){
+  if(!crDados.ok)return;
+  crModal('<div class="modal-title">Alertas</div><div class="modal-sub">O pedido mudou depois que a parcela foi criada. Nada é alterado sozinho.</div>'+
+    (crDados.alertas.map(a=>{
+      const x=crParcela(a.parcela_id),id=vdEsc(x.id);
+      return '<div class="cr-item"><strong>'+CR_ALERTAS[a.motivo]+'</strong><div>'+crDesc(x)+' · entrega '+crData(x.data_entrega)+'</div><div class="cr-barra">'+
+        '<button class="cr-acao" onclick="crResolverAlerta(\''+id+'\',\''+a.motivo+'\',\'cancelar\')">Cancelar parcela</button>'+
+        '<button class="cr-acao" onclick="crResolverAlerta(\''+id+'\',\''+a.motivo+'\',\'manter\')">Manter como está</button>'+
+        '<button class="cr-acao" onclick="crAbrirHistorico(\''+id+'\')">Histórico</button></div></div>';
+    }).join('')||'<div class="cr-item">Nenhum alerta.</div>')+
+    '<div class="cr-barra" style="margin-top:12px"><button class="cr-acao" onclick="crFecharModal()">Fechar</button></div>');
+}
+
+async function crResolverAlerta(parcelaId,motivo,decisao){
+  if(crSalvando||!crParcela(parcelaId))return;
+  let tipo='anotacao',texto='ALERTA MANTIDO: '+motivo;
+  if(decisao==='cancelar'){
+    const resposta=prompt('Motivo do cancelamento:');
+    if(resposta===null)return;
+    if(!resposta.trim()){toast('Informe o motivo','error');return}
+    tipo='cancelamento';texto=resposta.trim();
+  }
+  if(await crEnviar([{id:crypto.randomUUID(),parcela_id:parcelaId,tipo,valor:0,data:crHoje(),novo_vencimento:null,texto,estorna_id:null}]))crAbrirAlertas();
+}
+
 // ── PREMIAÇÃO ──
 async function irPremiacao(){
   show('s-premiacao');
