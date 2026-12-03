@@ -80,3 +80,13 @@ As duas tabelas entram em `GENERIC_TABLES` (`api/_lib/authz.js`) liberadas apena
 
 ## A cargo de quem implementar
 Organização do código de cálculo, detalhes visuais (seguindo o sistema atual) e paginação das consultas.
+
+## Revisão 2 — carteira por cliente (layout aprovado em 2026-12-03)
+Onde conflitar com o texto acima, vale esta revisão.
+
+- **Prazo conta do recebimento.** Cada remessa faturada entra em "A caminho" sem parcelas. Ao informar o dia em que o cliente recebeu (entre o faturamento e hoje), as parcelas são criadas. `cr_parcelas.data_faturamento` guarda o faturamento; `data_entrega` é o recebimento.
+- **Corrigir a data de recebimento** não edita nada: cancela as parcelas da entrega (motivo `RECEBIMENTO CORRIGIDO`) e a remessa volta para "A caminho" com chave `<original>#<versão>`. Só é permitido sem pagamento, juros, desconto ou perda válidos.
+- **Tela única com filtro de cliente.** Sem cliente: Devedores, Vencimentos e A caminho; filtros de coordenador, situação, atraso e período; os totais do rodapé seguem os filtros. Com cliente: só os dados dele, acumulados: totais, lançar pagamento (abate a parcela mais antiga primeiro), anotar cobrança, a caminho, parcelas, histórico com saldo devedor e saldo anterior, extrato em PDF pela impressão do navegador.
+- **Anotação do cliente:** `cr_movimentos.parcela_id` passa a ser opcional para `anotacao`, que então exige `cliente_nome`.
+- **Valores digitados** só são aceitos como `1500`, `1.500`, `1.500,50`; qualquer outra forma é recusada.
+- Continuam: juros, desconto, perda, cancelamento, estorno, baixa em lote, Conferir e Alertas. Cancelar parcela com pagamento válido exige estornar o pagamento antes.

@@ -76,6 +76,7 @@
       qtd: dias.length,
       cliente_nome: p.cliente_nome || 'Sem nome',
       coordenador: p.coordenador || null,
+      data_faturamento: remessa.dataFaturamento || null,
       data_entrega: remessa.dataEntrega,
       vencimento_original: somarDias(remessa.dataEntrega, d),
       valor_original: (i === dias.length - 1 ? remessa.valorCentavos - base * i : base) / 100,
@@ -98,32 +99,73 @@
       .reduce((s, x) => s + cent(x.valor_original), 0);
   }
 
-  function remessaManual(p, dataEntrega, parcelas, movimentos) {
+  // `reservado` é o que ainda está a caminho: não entra no lançamento manual.
+  function remessaManual(p, dataEntrega, parcelas, movimentos, reservado = 0) {
     const lancado = lancadoCentavos(p.id, parcelas, movimentos);
     const anteriores = parcelas.filter((x) => x.pedido_id === p.id).length;
-    return { chave: `manual:${dataEntrega}:${lancado}:${anteriores}`, dataEntrega, valorCentavos: Math.max(0, faturadoCentavos(p) - lancado) };
+    return {
+      chave: `manual:${dataEntrega}:${lancado}:${anteriores}`,
+      dataEntrega,
+      dataFaturamento: p.faturado_at ? dataSP(p.faturado_at) : null,
+      valorCentavos: Math.max(0, faturadoCentavos(p) - lancado - reservado),
+    };
   }
 
-  const chaveParcela = (x) => `${x.pedido_id}|${x.remessa_chave}|${x.num}`;
   const temManual = (pedidoId, parcelas) => parcelas.some((x) => x.pedido_id === pedidoId && String(x.remessa_chave).startsWith('manual:'));
   const consideravel = (p) => String(p.tipo || '').toLowerCase() === 'off' && !p.deleted_at;
 
+  // Data de recebimento informada errada: as parcelas são canceladas com este motivo e a entrega volta para "A caminho".
+  const CORRECAO = 'RECEBIMENTO CORRIGIDO';
+  const corrigidas = (movimentos) => new Set(movimentosValidos(movimentos)
+    .filter((m) => m.tipo === 'cancelamento' && m.texto === CORRECAO).map((m) => m.parcela_id));
+  const baseChave = (chave) => String(chave).split('#')[0];
+
+  // Nada vira parcela aqui: o prazo só começa quando se informa o dia em que o cliente recebeu.
   function sincronizar(pedidos, parcelas, movimentos) {
-    const existentes = new Set(parcelas.map(chaveParcela));
-    const criar = [];
+    const refeitas = corrigidas(movimentos);
+    const caminho = [];
     const conferir = [];
     for (const p of pedidos.filter(consideravel)) {
       const manual = temManual(p.id, parcelas);
       const r = manual ? { ok: false, motivo: 'saldo_novo' } : remessas(p);
-      const novas = r.ok
-        ? r.remessas.flatMap((rem) => parcelar(p, rem)).filter((x) => !existentes.has(chaveParcela(x)))
-        : [];
-      criar.push(...novas);
-      // Todo valor faturado sem parcela ativa (sem data, cancelada, alterada) aparece em "Conferir".
-      const coberto = lancadoCentavos(p.id, parcelas, movimentos) + novas.reduce((s, x) => s + cent(x.valor_original), 0);
-      if (faturadoCentavos(p) > coberto + 1) conferir.push({ pedido: p, motivo: r.ok ? 'saldo_novo' : r.motivo });
+      let aCaminho = 0;
+      for (const rem of r.ok ? r.remessas : []) {
+        const anteriores = parcelas.filter((x) => x.pedido_id === p.id && baseChave(x.remessa_chave) === rem.chave);
+        if (!anteriores.every((x) => refeitas.has(x.id))) continue;
+        const versoes = new Set(anteriores.map((x) => x.remessa_chave)).size;
+        caminho.push({
+          pedido: p,
+          chave: versoes ? `${rem.chave}#${versoes + 1}` : rem.chave,
+          dataFaturamento: rem.dataEntrega,
+          valorCentavos: rem.valorCentavos,
+        });
+        aCaminho += rem.valorCentavos;
+      }
+      // Todo valor faturado que não está em parcela ativa nem a caminho aparece em "Conferir".
+      const falta = faturadoCentavos(p) - lancadoCentavos(p.id, parcelas, movimentos) - aCaminho;
+      if (falta > 1) conferir.push({ pedido: p, motivo: r.ok ? 'saldo_novo' : r.motivo, valorCentavos: falta });
     }
-    return { criar, conferir };
+    return { caminho, conferir };
+  }
+
+  const dataValida = (d) => /^\d{4}-\d{2}-\d{2}$/.test(d || '') && !Number.isNaN(Date.parse(`${d}T00:00:00Z`)) && somarDias(d, 0) === d;
+
+  function receberEntrega(entrega, data, hoje) {
+    if (!dataValida(data)) return { ok: false, erro: 'sem_data' };
+    if (data < entrega.dataFaturamento) return { ok: false, erro: 'antes_do_faturamento' };
+    if (data > hoje) return { ok: false, erro: 'futura' };
+    return { ok: true, parcelas: parcelar(entrega.pedido, { chave: entrega.chave, dataEntrega: data, dataFaturamento: entrega.dataFaturamento, valorCentavos: entrega.valorCentavos }) };
+  }
+
+  const DINHEIRO = ['pagamento', 'juros', 'desconto', 'perda'];
+
+  function corrigirRecebimento(parcelasDaEntrega, movimentos) {
+    const fora = canceladas(movimentos);
+    const ativas = parcelasDaEntrega.filter((x) => !fora.has(x.id));
+    const ids = new Set(ativas.map((x) => x.id));
+    const temDinheiro = movimentosValidos(movimentos).some((m) => ids.has(m.parcela_id) && DINHEIRO.includes(m.tipo));
+    if (temDinheiro || !ativas.length) return { ok: false, parcelaIds: [] };
+    return { ok: true, parcelaIds: [...ids] };
   }
 
   const diferencaDias = (de, ate) => Math.round((Date.parse(`${ate}T00:00:00Z`) - Date.parse(`${de}T00:00:00Z`)) / 86400000);
@@ -171,7 +213,7 @@
       const manual = String(x.remessa_chave).startsWith('manual:');
       const r = remessas(p);
       const faturado = faturadoCentavos(p);
-      const remessa = !manual && r.ok ? r.remessas.find((m) => m.chave === x.remessa_chave) : null;
+      const remessa = !manual && r.ok ? r.remessas.find((m) => m.chave === baseChave(x.remessa_chave)) : null;
       if (faturado <= 0 || (!manual && r.ok && !remessa)) return 'revertido';
       // Com a entrega identificada, a comparação é só dela (abaixo): o total do pedido acusaria parcelas certas.
       if (!remessa && lancadoCentavos(p.id, parcelas, movimentos) > faturado + 1) return 'valor';
@@ -190,9 +232,186 @@
       .filter((a) => a.motivo && !mantidos.has(`${a.parcela_id}|${a.motivo}`));
   }
 
+  // Aceita 1500 · 1.500 · 1.500,50. Qualquer outra forma é recusada: nunca se adivinha um valor.
+  function lerValor(texto) {
+    const t = String(texto).replace(/^\s*R\$/, '').trim();
+    if (!/^(\d{1,3}(\.\d{3})+|\d+)(,\d{1,2})?$/.test(t)) return null;
+    const [inteiro, decimal = ''] = t.replace(/\./g, '').split(',');
+    return Number(inteiro) * 100 + Number(decimal.padEnd(2, '0'));
+  }
+
+  const soma = (lista, f) => lista.reduce((s, x) => s + f(x), 0);
+  const porVencimento = (a, b) => a.sit.vencimento.localeCompare(b.sit.vencimento)
+    || String(a.parcela.data_entrega).localeCompare(String(b.parcela.data_entrega))
+    || a.parcela.num - b.parcela.num
+    || String(a.parcela.id).localeCompare(String(b.parcela.id));
+
+  // Pagamento solto do cliente: abate sempre a parcela mais antiga primeiro.
+  function distribuir(linhasDoCliente, valorCentavos) {
+    const abertas = linhasDoCliente.filter((l) => l.sit.saldo > 0).sort(porVencimento);
+    const saldoCentavos = soma(abertas, (l) => l.sit.saldo);
+    if (!(valorCentavos > 0) || valorCentavos > saldoCentavos) return { ok: false, saldoCentavos };
+    const partes = [];
+    let resta = valorCentavos;
+    for (const l of abertas) {
+      if (resta <= 0) break;
+      const parte = Math.min(resta, l.sit.saldo);
+      partes.push({ ...l, parte });
+      resta -= parte;
+    }
+    return { ok: true, partes };
+  }
+
+  function faixa(sit) {
+    if (sit.status !== 'a_vencer') return sit.status;
+    return sit.dias <= 7 ? 'semana' : 'depois';
+  }
+
+  // Filtro único da tela: lista, devedores e rodapés saem do mesmo resultado.
+  function filtrar(linhas, { cliente, coord, sit = 'aberto', atraso, de, ate } = {}) {
+    const [min, max] = atraso ? atraso.split('-').map(Number) : [0, 0];
+    return linhas.filter((l) => (!cliente || l.parcela.cliente_nome === cliente)
+      && (!coord || l.parcela.coordenador === coord)
+      && (sit === 'todas' || (sit === 'aberto' ? l.sit.saldo > 0 : faixa(l.sit) === sit))
+      && (!max || (l.sit.saldo > 0 && -l.sit.dias >= min && -l.sit.dias <= max))
+      && (!de || l.sit.vencimento >= de)
+      && (!ate || l.sit.vencimento <= ate))
+      .sort((a, b) => (a.sit.saldo > 0 ? 0 : 1) - (b.sit.saldo > 0 ? 0 : 1) || porVencimento(a, b));
+  }
+
+  function pagamentos(linhas, movimentos) {
+    const ids = new Set(linhas.map((l) => l.parcela.id));
+    return movimentosValidos(movimentos).filter((m) => m.tipo === 'pagamento' && ids.has(m.parcela_id));
+  }
+
+  const recebidoNoMes = (linhas, movimentos, mes) => soma(pagamentos(linhas, movimentos).filter((m) => m.data.slice(0, 7) === mes), (m) => cent(m.valor));
+
+  function devedores(filtradas, todas, movimentos) {
+    return [...new Set(filtradas.map((l) => l.parcela.cliente_nome))].map((cliente) => {
+      const doFiltro = filtradas.filter((l) => l.parcela.cliente_nome === cliente);
+      const abertas = doFiltro.filter((l) => l.sit.saldo > 0).sort(porVencimento);
+      const vencidas = abertas.filter((l) => l.sit.dias < 0);
+      const pagos = pagamentos(todas.filter((l) => l.parcela.cliente_nome === cliente), movimentos);
+      const data = pagos.map((m) => m.data).sort().pop();
+      return {
+        cliente,
+        coordenadores: [...new Set(doFiltro.map((l) => l.parcela.coordenador).filter(Boolean))],
+        saldo: soma(abertas, (l) => l.sit.saldo),
+        vencido: soma(vencidas, (l) => l.sit.saldo),
+        atraso: Math.max(0, ...vencidas.map((l) => -l.sit.dias)),
+        proximo: abertas.find((l) => l.sit.dias >= 0) || null,
+        ultimo: data ? { data, valor: soma(pagos.filter((m) => m.data === data), (m) => cent(m.valor)) } : null,
+      };
+    }).sort((a, b) => b.vencido - a.vencido || b.saldo - a.saldo || a.cliente.localeCompare(b.cliente, 'pt-BR'));
+  }
+
+  // Acumulado do cliente, sem recorte de período. vendido + juros - desconto - perda - pago = saldo.
+  function carteira(cliente, linhas, movimentos) {
+    const ativas = linhas.filter((l) => l.parcela.cliente_nome === cliente && l.sit.status !== 'cancelada');
+    const ids = new Set(ativas.map((l) => l.parcela.id));
+    const validos = movimentosValidos(movimentos).filter((m) => ids.has(m.parcela_id));
+    const total = (tipo) => soma(validos.filter((m) => m.tipo === tipo), (m) => cent(m.valor));
+    const abertas = ativas.filter((l) => l.sit.saldo > 0);
+    return {
+      vendido: soma(ativas, (l) => cent(l.parcela.valor_original)),
+      juros: total('juros'),
+      desconto: total('desconto'),
+      perda: total('perda'),
+      pago: total('pagamento'),
+      saldo: soma(abertas, (l) => l.sit.saldo),
+      vencido: soma(abertas.filter((l) => l.sit.dias < 0), (l) => l.sit.saldo),
+      abertas: abertas.length,
+    };
+  }
+
+  // Conta corrente do cliente: tudo que aconteceu, em ordem, com o saldo devedor depois de cada linha.
+  function historico(cliente, parcelas, movimentos) {
+    const minhas = parcelas.filter((x) => x.cliente_nome === cliente);
+    const porId = new Map(minhas.map((x) => [x.id, x]));
+    const refeitas = corrigidas(movimentos);
+    const validos = new Set(movimentosValidos(movimentos).map((m) => m.id));
+    const eventos = [];
+
+    const entregas = new Map();
+    for (const x of minhas) {
+      const chave = `${x.pedido_id}|${x.remessa_chave}`;
+      entregas.set(chave, [...(entregas.get(chave) || []), x]);
+    }
+    for (const grupo of entregas.values()) {
+      const x = grupo[0];
+      const valendo = grupo.filter((y) => !refeitas.has(y.id));
+      const valor = soma(grupo, (y) => cent(y.valor_original));
+      if (!valendo.length) {
+        eventos.push({ tipo: 'corrigido', data: x.data_entrega, ordem: 1, parcela: x, valor, anulado: true });
+        continue;
+      }
+      if (x.data_faturamento) eventos.push({ tipo: 'faturado', data: x.data_faturamento, ordem: 0, parcela: x, valor });
+      const deb = soma(valendo, (y) => cent(y.valor_original));
+      eventos.push({ tipo: 'recebido', data: x.data_entrega, ordem: 1, parcela: x, valor: deb, deb });
+    }
+
+    for (const m of movimentos) {
+      const x = porId.get(m.parcela_id);
+      if (!x && !(m.parcela_id == null && m.cliente_nome === cliente)) continue;
+      // O cancelamento de uma correção de data já está contado na linha "corrigido".
+      if (m.tipo === 'cancelamento' && m.texto === CORRECAO) continue;
+      const vale = validos.has(m.id);
+      const e = { tipo: m.tipo, data: m.data, ordem: 2, parcela: x || null, mov: m, valor: cent(m.valor), anulado: !vale && m.tipo !== 'estorno' };
+      if (vale && x && !refeitas.has(x.id)) {
+        if (m.tipo === 'juros') e.deb = e.valor;
+        if (['pagamento', 'desconto', 'perda'].includes(m.tipo)) e.cred = e.valor;
+        if (m.tipo === 'cancelamento') {
+          const doX = movimentosValidos(movimentos.filter((y) => y.parcela_id === x.id));
+          const t = (tipo) => soma(doX.filter((y) => y.tipo === tipo), (y) => cent(y.valor));
+          e.cred = cent(x.valor_original) + t('juros') - t('desconto') - t('pagamento') - t('perda');
+          e.valor = e.cred;
+        }
+      }
+      eventos.push(e);
+    }
+
+    let saldo = 0;
+    return eventos
+      .sort((a, b) => a.data.localeCompare(b.data) || a.ordem - b.ordem
+        || String(a.mov?.created_at || '').localeCompare(String(b.mov?.created_at || '')))
+      .map((e) => {
+        saldo += (e.deb || 0) - (e.cred || 0);
+        return { deb: 0, cred: 0, anulado: false, ...e, saldo };
+      });
+  }
+
+  function periodo(eventos, de, ate) {
+    const antes = de ? eventos.filter((e) => e.data < de) : [];
+    return {
+      anterior: de ? (antes.length ? antes[antes.length - 1].saldo : 0) : null,
+      linhas: eventos.filter((e) => (!de || e.data >= de) && (!ate || e.data <= ate)),
+    };
+  }
+
+  function podeEstornar(mov, movimentos, parcela) {
+    if (mov.tipo === 'estorno') return { ok: false, motivo: 'Estorno não se estorna' };
+    if (mov.tipo === 'cancelamento' && mov.texto === CORRECAO) return { ok: false, motivo: 'Para isso, informe de novo a data em A caminho' };
+    if (mov.tipo === 'juros') {
+      const resto = movimentosValidos(movimentos.filter((m) => m.parcela_id === parcela.id && m.id !== mov.id));
+      const t = (tipo) => soma(resto.filter((m) => m.tipo === tipo), (m) => cent(m.valor));
+      if (cent(parcela.valor_original) + t('juros') - t('desconto') - t('pagamento') - t('perda') < 0) {
+        return { ok: false, motivo: 'Estorne antes o pagamento que quitou esses juros' };
+      }
+    }
+    return { ok: true };
+  }
+
+  // Gravação em lote exige as mesmas chaves em todas as linhas.
+  const movimento = (m) => ({
+    id: m.id, parcela_id: m.parcela_id || null, cliente_nome: m.cliente_nome || null, tipo: m.tipo,
+    valor: m.valor || 0, data: m.data, novo_vencimento: m.novo_vencimento || null, texto: m.texto || null, estorna_id: m.estorna_id || null,
+  });
+
   const CR = {
     cent, dataSP, somarDias, ehDistribuidora, faturadoCentavos, remessas, diasDoPrazo, parcelar,
     movimentosValidos, canceladas, lancadoCentavos, remessaManual, sincronizar, consideravel, situacao, resumo, alertas,
+    CORRECAO, corrigidas, receberEntrega, corrigirRecebimento, lerValor, distribuir, faixa, filtrar,
+    recebidoNoMes, devedores, carteira, historico, periodo, podeEstornar, movimento,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = CR;
   else raiz.CR = CR;
