@@ -49,3 +49,37 @@ test('contas a receber nunca editam nem apagam registros', () => {
 test('falha ao criar parcelas na conferência recarrega antes de permitir repetir', () => {
   assert.match(corpo('crConferir'), /catch\(e\)\{[^}]*await crCarregar\(\);crAbrirConferir\(\);/);
 });
+
+const bloco = () => { const i = html.indexOf('// ── A RECEBER'); return html.slice(i, html.indexOf('// ── PREMIAÇÃO', i)); };
+
+test('tela única: filtro de cliente, visões, ficha, a caminho e histórico', () => {
+  for (const id of ['cr-f-cli', 'cr-f-coord', 'cr-f-sit', 'cr-f-atraso', 'cr-f-de', 'cr-f-ate', 'cr-totais', 'cr-ficha', 'cr-visoes', 'cr-caminho', 'cr-devedores', 'cr-corpo', 'cr-historico']) {
+    assert.match(html, new RegExp(`id="${id}"`), id);
+  }
+});
+
+test('abrir a tela não cria parcela: só ao informar o recebimento', () => {
+  assert.doesNotMatch(corpo('crCarregar'), /crGravar/);
+  assert.match(corpo('crIniciarPrazo'), /CR\.receberEntrega\([\s\S]*crGravar\('cr_parcelas'/);
+});
+
+test('todo valor digitado passa pelo leitor estrito', () => {
+  assert.doesNotMatch(bloco(), /vdParseValor/);
+  for (const f of ['crSalvarMovimento', 'crPagarParcela', 'crPagarCliente']) assert.match(corpo(f), /CR\.lerValor\(/, f);
+});
+
+test('pagamentos e anotações repetidos reaproveitam o id', () => {
+  for (const f of ['crPagarParcela', 'crPagarCliente', 'crAnotar']) assert.match(corpo(f), /crIds\(/, f);
+});
+
+test('estorno e cancelamento respeitam o histórico', () => {
+  assert.match(corpo('crEstornar'), /CR\.podeEstornar\(/);
+  assert.match(corpo('crSalvarMovimento'), /cancelamento'&&t\.pago>0/);
+  assert.match(corpo('crResolverAlerta'), /\.pago>0/);
+});
+
+test('corrigir recebimento, extrato e limpeza na saída', () => {
+  assert.match(corpo('crCorrigirRecebimento'), /CR\.CORRECAO/);
+  assert.match(corpo('crExtrato'), /window\.print\(\)/);
+  assert.match(corpo('crLimpar'), /crCliente=''/);
+});

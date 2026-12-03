@@ -713,14 +713,68 @@ body.tv-mode #app-shell,body.tv-mode .screen:not(#s-tv),body.tv-mode #toast{disp
   #s-relatorios .section-head .admin-tab{flex:0 0 auto}
 }
 :where(button,input,select,textarea,a):focus-visible{outline:none;box-shadow:var(--focus-ring);border-color:var(--purple)}
-.cr-totais{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}.cr-totais .dash-snap-card{min-height:0}.cr-totais .dash-snap-value{font-size:22px}
-.cr-barra{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
-.cr-tabela-wrap{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:var(--r-sm)}
-.cr-tabela{width:100%;border-collapse:collapse;font-size:13px;min-width:820px}.cr-tabela th,.cr-tabela td{padding:10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}.cr-tabela .num{text-align:right;font-variant-numeric:tabular-nums}
-.cr-st{font-weight:700;font-size:12px}.cr-st.atrasada{color:#B91C1C}.cr-st.hoje{color:#B45309}.cr-st.paga{color:#15803D}.cr-st.perdida,.cr-st.cancelada{color:var(--muted)}
-.cr-acao{padding:6px 9px;font-size:12px;cursor:pointer;border:1px solid var(--border);border-radius:var(--r-sm);background:var(--card);color:var(--text);font-family:inherit}
+#s-receber{color:#14203a;font-variant-numeric:tabular-nums;padding-bottom:80px}
+#s-receber [hidden]{display:none!important}
+.cr-topo{background:#101c38;color:#fff;padding:22px 28px 0}
+.cr-cab{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}
+.cr-cab h1{font-size:20px;font-weight:650}
+.cr-sub{color:#a9b4d0;font-size:13px;margin-top:2px}
+.cr-totais{display:flex;flex-wrap:wrap;margin-top:18px;border-top:1px solid rgba(255,255,255,.12);min-height:90px}
+.cr-tot{flex:1 1 170px;padding:14px 0 16px;margin-right:22px;border:0;border-bottom:3px solid transparent;background:none;color:inherit;text-align:left;font:inherit}
+button.cr-tot{cursor:pointer}button.cr-tot:hover,button.cr-tot.on{border-bottom-color:#fff}
+.cr-tot span,.cr-tot small{display:block;color:#a9b4d0;font-size:12.5px}
+.cr-tot b{display:block;font-size:24px;font-weight:600;margin-top:3px;white-space:nowrap}
+.cr-tot.v b{color:#ff9d94}.cr-tot.h b{color:#ffd27a}
+.cr-main{padding:18px 28px 40px}
+.cr-barra{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.cr-barra label{color:#667089;font-size:12.5px;display:flex;gap:6px;align-items:center}
+.cr-campo{height:36px;border:1px solid #ccd2df;border-radius:6px;background:#fff;padding:0 11px;font:inherit;font-size:14px;color:#14203a}
+.cr-acao{height:32px;padding:0 12px;font-size:13px;cursor:pointer;border:1px solid #ccd2df;border-radius:5px;background:#fff;color:#14203a;font-family:inherit;white-space:nowrap}
+.cr-acao.pri{background:#4b35b8;border-color:#4b35b8;color:#fff}.cr-acao:disabled{opacity:.5;cursor:default}
+.cr-link{border:0;background:none;color:#4b35b8;cursor:pointer;padding:0;font:inherit;font-weight:600}
+.cr-visoes{display:flex;gap:24px;border-bottom:1px solid #ccd2df;margin-bottom:16px}
+.cr-visoes button{border:0;border-bottom:3px solid transparent;background:none;padding:0 0 10px;margin-bottom:-1px;cursor:pointer;color:#667089;font:inherit;font-weight:600}
+.cr-visoes button.on{color:#14203a;border-bottom-color:#4b35b8}
+.cr-bloco{background:#fff;border:1px solid #e3e7ef;border-radius:8px;overflow:auto;margin-bottom:16px}
+.cr-bloco h2{font-size:14px;font-weight:650;padding:12px 14px 8px}
+.cr-bloco>p{color:#667089;font-size:12.5px;padding:0 14px 8px}
+.cr-folha{max-height:75vh}
+.cr-tabela{width:100%;border-collapse:separate;border-spacing:0;font-size:13.5px;min-width:820px}
+.cr-tabela th{position:sticky;top:0;z-index:2;background:#fafbfd;font-weight:600;font-size:12px;color:#667089;text-align:left;padding:10px 12px;border-bottom:1px solid #ccd2df;white-space:nowrap}
+.cr-tabela td{padding:9px 12px;border-bottom:1px solid #e3e7ef;white-space:nowrap;vertical-align:middle}
+.cr-tabela .num{text-align:right}.cr-tabela td.txt{white-space:normal}
+.cr-tabela small{display:block;color:#667089;font-size:12px}
+.cr-tabela tbody tr:hover td{background:#f7f6fd}
+.cr-tabela tr.abre{cursor:pointer}
+.cr-tabela tbody tr.grupo td{background:#eef0f6;font-weight:650}
+.cr-tabela tbody tr.grupo.atrasada td{background:#fbeceb;color:#a8201a}.cr-tabela tbody tr.grupo.hoje td{background:#fdf1da;color:#8a5300}
+.cr-tabela tfoot td{position:sticky;bottom:0;background:#14203a;color:#fff;font-weight:650;border:0;padding:12px}
+.cr-tabela tr.anulado td{color:#667089;text-decoration:line-through}
+.cr-folha .cr-tabela{min-width:1100px}
+.cr-st{font-weight:600;font-size:12.5px;color:#667089}.cr-st.atrasada,.cr-verm{color:#a8201a}.cr-st.hoje{color:#8a5300}.cr-st.paga,.cr-verde{color:#11663a}
+.cr-data{border:0;border-bottom:1px dashed #9aa3b8;background:none;cursor:pointer;font:inherit;color:inherit;padding:0}
+.cr-lanc{display:flex;gap:6px;align-items:center}
+.cr-lanc input{width:112px;height:32px;text-align:right;border:1px solid #ccd2df;border-radius:5px;padding:0 9px;background:#fffef6;font:inherit}
+.cr-lanc input[type=date]{width:150px;text-align:left;background:#fff}
+.cr-ficha{background:#fff;border:1px solid #e3e7ef;border-left:4px solid #101c38;border-radius:8px;margin-bottom:16px;overflow:hidden}
+.cr-ficha-cab{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;padding:14px}
+.cr-ficha-cab b{font-size:19px;font-weight:650;display:block}.cr-ficha-cab small{color:#667089}
+.cr-linha-acao{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:12px 14px;border-top:1px solid #e3e7ef;background:#fafbfd}
+.cr-previa{white-space:normal;font-size:12.5px;color:#667089;min-width:230px}
+.cr-tabela td.cr-previa{white-space:normal}
+.cr-titulo{font-size:14px;font-weight:650;margin-bottom:8px}
+.cr-vazio{padding:24px 14px;color:#667089}
 .cr-item{border-bottom:1px solid var(--line);padding:12px 0;font-size:13px}.cr-item .cr-barra{margin:8px 0 0}
-@media(max-width:700px){.cr-totais{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:700px){.cr-topo,.cr-main{padding-left:14px;padding-right:14px}.cr-tot{flex-basis:42%;margin-right:12px}.cr-tot b{font-size:19px}}
+@media print{
+  body.cr-imprimindo .side-nav,body.cr-imprimindo .topbar,body.cr-imprimindo .bottom-nav,body.cr-imprimindo .modal-bg,body.cr-imprimindo .toast,body.cr-imprimindo .mobile-overlay,body.cr-imprimindo .cr-nao-imprime{display:none!important}
+  body.cr-imprimindo #s-receber{margin:0!important;padding:0!important;min-height:0}
+  body.cr-imprimindo .cr-topo,body.cr-imprimindo .cr-tabela tfoot td{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body.cr-imprimindo .cr-bloco{max-height:none;overflow:visible}
+  body.cr-imprimindo .cr-tabela{min-width:0!important;font-size:10.5px}
+  body.cr-imprimindo .cr-tabela th,body.cr-imprimindo .cr-tabela td{position:static;padding:4px 5px;white-space:normal}
+  body.cr-imprimindo .cr-tot b{font-size:15px}body.cr-imprimindo .cr-tot{flex-basis:110px}
+}
 </style>
 </head>
 <body>
@@ -1555,33 +1609,50 @@ body.tv-mode #app-shell,body.tv-mode .screen:not(#s-tv),body.tv-mode #toast{disp
 
 <!-- LOG DE ATIVIDADES -->
 <div id="s-receber" class="screen" style="display:none">
-  <div class="page-pad">
-    <div class="section-head">
-      <div><div class="section-title">A Receber</div><div class="section-sub">Vencimentos dos pedidos <span class="dot-status dot-off"></span>. Visível só para você.</div></div>
-      <div class="cr-barra" style="margin:0">
+  <div class="cr-topo">
+    <div class="cr-cab">
+      <div><h1>A Receber</h1><div class="cr-sub">Vencimentos dos pedidos <span class="dot-status dot-off"></span>. Visível só para você. <span id="cr-hoje"></span></div></div>
+      <div class="cr-barra cr-nao-imprime" style="margin:0">
         <button class="cr-acao" id="cr-btn-conferir" onclick="crAbrirConferir()">Conferir</button>
         <button class="cr-acao" id="cr-btn-alertas" onclick="crAbrirAlertas()">Alertas</button>
         <button class="cr-acao" onclick="crCarregar()">Atualizar</button>
       </div>
     </div>
     <div class="cr-totais" id="cr-totais"></div>
-    <div class="cr-barra">
-      <select id="cr-f-sit" class="client-filter" onchange="crRender()">
-        <option value="aberto">Em aberto</option><option value="atrasada">Atrasadas</option><option value="hoje">Vence hoje</option>
-        <option value="a_vencer">A vencer</option><option value="paga">Pagas</option><option value="perdida">Perdidas</option>
-        <option value="cancelada">Canceladas</option><option value="todas">Todas</option>
-      </select>
-      <select id="cr-f-cli" class="client-filter" onchange="crRender()" style="min-width:180px"></select>
-      <label style="font-size:12px;color:var(--muted)">de <input type="date" id="cr-f-de" class="client-filter" onchange="crRender()"></label>
-      <label style="font-size:12px;color:var(--muted)">até <input type="date" id="cr-f-ate" class="client-filter" onchange="crRender()"></label>
-      <strong id="cr-total-filtro" style="font-size:13px"></strong>
+  </div>
+  <div class="cr-main">
+    <div id="cr-erro"></div>
+    <div id="cr-conteudo" hidden>
+      <div class="cr-barra cr-nao-imprime">
+        <label>Cliente <select id="cr-f-cli" class="cr-campo" style="min-width:230px" onchange="crEscolher(this.value)"></select></label>
+        <label id="cr-l-coord">Coordenador <select id="cr-f-coord" class="cr-campo" onchange="crRender()"></select></label>
+        <label>Situação <select id="cr-f-sit" class="cr-campo" onchange="crRender()">
+          <option value="aberto">Em aberto</option><option value="atrasada">Vencidas</option><option value="hoje">Vence hoje</option>
+          <option value="semana">Próximos 7 dias</option><option value="depois">Mais adiante</option><option value="paga">Pagas</option>
+          <option value="perdida">Perdidas</option><option value="cancelada">Canceladas</option><option value="todas">Todas</option>
+        </select></label>
+        <label>Atraso <select id="cr-f-atraso" class="cr-campo" onchange="crRender()"><option value="">Qualquer</option><option value="1-7">1 a 7 dias</option><option value="8-30">8 a 30 dias</option><option value="31-99999">Mais de 30 dias</option></select></label>
+        <label>Vence de <input type="date" id="cr-f-de" class="cr-campo" onchange="crRender()"></label>
+        <label>até <input type="date" id="cr-f-ate" class="cr-campo" onchange="crRender()"></label>
+        <button class="cr-link" onclick="crEscolher('')">Limpar</button>
+      </div>
+      <div id="cr-ficha"></div>
+      <nav class="cr-visoes cr-nao-imprime" id="cr-visoes">
+        <button data-visao="dev" onclick="crVer('dev')">Devedores</button>
+        <button data-visao="venc" onclick="crVer('venc')">Vencimentos</button>
+        <button data-visao="cam" id="cr-b-cam" onclick="crVer('cam')">A caminho</button>
+      </nav>
+      <div class="cr-bloco" id="cr-caminho"></div>
+      <div class="cr-bloco" id="cr-devedores"></div>
+      <h2 class="cr-titulo" id="cr-t-parcelas">Parcelas</h2>
+      <div class="cr-barra cr-nao-imprime" id="cr-lote" style="display:none">
+        <span id="cr-lote-info" style="font-size:13px"></span>
+        <label>data do pagamento (vazio = vencimento de cada uma) <input type="date" id="cr-lote-data" class="cr-campo"></label>
+        <button class="cr-acao pri" id="cr-lote-btn" onclick="crBaixaLote()">Marcar selecionadas como pagas</button>
+      </div>
+      <div class="cr-bloco cr-folha" id="cr-corpo"></div>
+      <div class="cr-bloco" id="cr-historico"></div>
     </div>
-    <div class="cr-barra" id="cr-lote" style="display:none">
-      <span id="cr-lote-info" style="font-size:13px"></span>
-      <label style="font-size:12px;color:var(--muted)">data do pagamento (vazio = vencimento de cada uma) <input type="date" id="cr-lote-data" class="client-filter"></label>
-      <button class="cr-acao" id="cr-lote-btn" onclick="crBaixaLote()">Marcar selecionadas como pagas</button>
-    </div>
-    <div id="cr-corpo"></div>
   </div>
   <div class="bottom-nav" id="nav-receber"></div>
 </div>
@@ -1912,14 +1983,25 @@ function navTo(id){
 }
 
 // ── A RECEBER (pedidos OFF · só admin) ──
-const crVazio=()=>({ok:false,pedidos:[],parcelas:[],movimentos:[],conferir:[],alertas:[]});
-let crDados=crVazio(),crCarregando=false,crSelecionadas=new Set();
+const crVazio=()=>({ok:false,pedidos:[],parcelas:[],movimentos:[],caminho:[],conferir:[],alertas:[]});
+let crDados=crVazio(),crCarregando=false,crSelecionadas=new Set(),crCliente='',crVisao='dev',crNomes=[],crDatasRec={},crPendentes={};
 const crHoje=()=>CR.dataSP(new Date().toISOString());
 const crData=d=>d?d.split('-').reverse().join('/'):'';
 const crFmt=c=>vdFmt(c/100);
+const crDias=n=>n+(n===1?' dia':' dias');
+const crEntre=(de,ate)=>Math.round((Date.parse(ate+'T00:00:00Z')-Date.parse(de+'T00:00:00Z'))/86400000);
+const crSoma=(lista,f)=>lista.reduce((s,x)=>s+f(x),0);
+const crNome=p=>p.cliente_nome||'Sem nome';
+const crId=()=>crypto.randomUUID();
 const CR_STATUS={atrasada:'Atrasada',hoje:'Vence hoje',a_vencer:'A vencer',paga:'Paga',perdida:'Perdida',cancelada:'Cancelada'};
+const CR_GRUPOS=[['atrasada','Atrasadas'],['hoje','Vencem hoje'],['semana','Próximos 7 dias'],['depois','Mais adiante'],['paga','Pagas'],['perdida','Perdidas'],['cancelada','Canceladas']];
+const CR_ERRO_DATA={sem_data:'Informe o dia em que o cliente recebeu',antes_do_faturamento:'O cliente não pode ter recebido antes do faturamento',futura:'A data não pode ser futura'};
 
-function crLimpar(){crDados=crVazio();crSelecionadas=new Set();crFecharModal();if(g('cr-corpo'))g('cr-corpo').innerHTML='';if(g('cr-totais'))g('cr-totais').innerHTML='';}
+function crLimpar(){
+  crDados=crVazio();crSelecionadas=new Set();crCliente='';crVisao='dev';crNomes=[];crDatasRec={};crPendentes={};crFecharModal();
+  ['cr-totais','cr-ficha','cr-caminho','cr-devedores','cr-corpo','cr-historico','cr-erro','cr-f-cli','cr-f-coord'].forEach(id=>{if(g(id))g(id).innerHTML='';});
+  if(g('cr-conteudo'))g('cr-conteudo').hidden=true;
+}
 
 async function irReceber(){
   if(user!=='admin')return;
@@ -1945,68 +2027,273 @@ const crGravar=(tabela,linhas)=>fetch('/api/db/'+tabela,{method:'POST',credentia
 async function crCarregar(){
   if(crCarregando)return;
   crCarregando=true;
-  if(!crDados.ok)g('cr-corpo').innerHTML='<div class="cr-item">Carregando…</div>';
+  if(!crDados.ok)g('cr-erro').innerHTML='<div class="cr-vazio">Carregando…</div>';
   try{
-    let [pedidos,parcelas,movimentos]=await Promise.all([
+    const [pedidos,parcelas,movimentos]=await Promise.all([
       crListar('pedidos_vendas','tipo=eq.off&select=*,pedidos_vendas_itens(*)'),
       crListar('cr_parcelas','select=*'),
       crListar('cr_movimentos','select=*'),
     ]);
-    const {criar}=CR.sincronizar(pedidos,parcelas,movimentos);
-    if(criar.length){
-      const r=await crGravar('cr_parcelas',criar);
-      if(!r.ok&&r.status!==409)throw new Error('gerar parcelas: '+r.status);
-      parcelas=await crListar('cr_parcelas','select=*');
-    }
-    crDados={ok:true,pedidos,parcelas,movimentos,conferir:CR.sincronizar(pedidos,parcelas,movimentos).conferir,alertas:CR.alertas(pedidos,parcelas,movimentos)};
+    const {caminho,conferir}=CR.sincronizar(pedidos,parcelas,movimentos);
+    crDados={ok:true,pedidos,parcelas,movimentos,caminho,conferir,alertas:CR.alertas(pedidos,parcelas,movimentos)};
+    g('cr-erro').innerHTML='';g('cr-conteudo').hidden=false;
     crRender();
   }catch(e){
     console.error(e);
     crDados=crVazio();
-    g('cr-totais').innerHTML='';g('cr-total-filtro').textContent='';g('cr-lote').style.display='none';
+    g('cr-totais').innerHTML='';g('cr-conteudo').hidden=true;
     g('cr-btn-conferir').textContent='Conferir';g('cr-btn-alertas').textContent='Alertas';
-    g('cr-corpo').innerHTML='<div class="cr-item">⚠️ Não foi possível carregar as contas a receber. Nada foi alterado nos valores. <button class="cr-acao" onclick="crCarregar()">Tentar de novo</button></div>';
+    g('cr-erro').innerHTML='<div class="cr-vazio">⚠️ Não foi possível carregar as contas a receber. Nada foi alterado nos valores. <button class="cr-acao" onclick="crCarregar()">Tentar de novo</button></div>';
   }finally{crCarregando=false;}
 }
 
+// Parcelas de uma data de recebimento corrigida ficam só no histórico.
 function crLinhas(){
-  const hoje=crHoje();
-  return crDados.parcelas.map(parcela=>({parcela,sit:CR.situacao(parcela,crDados.movimentos,hoje)}));
+  const hoje=crHoje(),fora=CR.corrigidas(crDados.movimentos);
+  return crDados.parcelas.filter(p=>!fora.has(p.id)).map(parcela=>({parcela,sit:CR.situacao(parcela,crDados.movimentos,hoje)}));
 }
+const crFiltro=()=>({cliente:crCliente,coord:crCliente?'':g('cr-f-coord').value,sit:g('cr-f-sit').value,atraso:g('cr-f-atraso').value,de:g('cr-f-de').value,ate:g('cr-f-ate').value});
+function crEntregas(){
+  const coord=crFiltro().coord;
+  return crDados.caminho.map((e,i)=>({e,i})).filter(({e})=>(!crCliente||crNome(e.pedido)===crCliente)&&(!coord||e.pedido.coordenador===coord))
+    .sort((a,b)=>a.e.dataFaturamento.localeCompare(b.e.dataFaturamento));
+}
+function crOpcoes(id,primeira,valores,atual){
+  g(id).innerHTML='<option value="">'+primeira+'</option>'+valores.map(v=>'<option value="'+vdEsc(v)+'">'+vdEsc(v)+'</option>').join('');
+  g(id).value=valores.includes(atual)?atual:'';
+}
+function crVer(visao){crVisao=visao;crRender();}
+function crEscolher(nome){
+  crCliente=nome||'';crSelecionadas=new Set();
+  g('cr-f-coord').value='';g('cr-f-sit').value=crCliente?'todas':'aberto';g('cr-f-atraso').value='';g('cr-f-de').value='';g('cr-f-ate').value='';g('cr-historico').innerHTML='';
+  crRender();window.scrollTo(0,0);
+}
+// Os cliques nas tabelas passam o índice, nunca o nome do cliente dentro do atributo.
+const crIndice=nome=>{const i=crNomes.indexOf(nome);return i>=0?i:crNomes.push(nome)-1;};
+const crEscolherN=i=>crEscolher(crNomes[i]);
 
 function crRender(){
   if(!crDados.ok)return;
-  const todas=crLinhas(),r=CR.resumo(todas);
-  g('cr-totais').innerHTML=[['Vencido',r.vencido],['Vence hoje',r.hoje],['Próximos 7 dias',r.proximos7],['Em aberto',r.aberto]]
-    .map(([t,v])=>'<div class="dash-snap-card"><div class="dash-snap-label">'+t+'</div><div class="dash-snap-value">'+crFmt(v)+'</div></div>').join('');
+  const todas=crLinhas();
+  const clientes=[...new Set([...crDados.parcelas.map(x=>x.cliente_nome),...crDados.caminho.map(e=>crNome(e.pedido)),...crDados.movimentos.map(m=>m.cliente_nome).filter(Boolean)])].sort((a,b)=>a.localeCompare(b,'pt-BR'));
+  crNomes=[...clientes];
+  if(crCliente&&!clientes.includes(crCliente))crCliente='';
+  crOpcoes('cr-f-cli','Todos os devedores',clientes,crCliente);
+  crOpcoes('cr-f-coord','Todos',[...new Set([...crDados.parcelas.map(x=>x.coordenador),...crDados.caminho.map(e=>e.pedido.coordenador)].filter(Boolean))].sort(),g('cr-f-coord').value);
+  g('cr-hoje').textContent='Posição de hoje, '+crData(crHoje())+'.';
   g('cr-btn-conferir').textContent='Conferir ('+crDados.conferir.length+')';
   g('cr-btn-alertas').textContent='Alertas ('+crDados.alertas.length+')';
-  const sel=g('cr-f-cli'),atual=sel.value;
-  const nomes=[...new Set(crDados.parcelas.map(x=>x.cliente_nome))].sort((a,b)=>a.localeCompare(b,'pt-BR'));
-  sel.innerHTML='<option value="">Todos os clientes</option>'+nomes.map(n=>'<option value="'+vdEsc(n)+'">'+vdEsc(n)+'</option>').join('');
-  sel.value=nomes.includes(atual)?atual:'';
-  const sit=g('cr-f-sit').value,cli=sel.value,de=g('cr-f-de').value,ate=g('cr-f-ate').value;
-  const linhas=todas.filter(l=>(sit==='todas'||(sit==='aberto'?l.sit.saldo>0:l.sit.status===sit))&&
-      (!cli||l.parcela.cliente_nome===cli)&&(!de||l.sit.vencimento>=de)&&(!ate||l.sit.vencimento<=ate))
-    .sort((a,b)=>(a.sit.saldo>0?0:1)-(b.sit.saldo>0?0:1)||a.sit.vencimento.localeCompare(b.sit.vencimento)||a.parcela.cliente_nome.localeCompare(b.parcela.cliente_nome,'pt-BR'));
-  g('cr-total-filtro').textContent=cli?cli+' deve '+crFmt(todas.filter(l=>l.parcela.cliente_nome===cli).reduce((s,l)=>s+l.sit.saldo,0)):'';
+  g('cr-l-coord').hidden=!!crCliente;g('cr-visoes').hidden=!!crCliente;
+  document.querySelectorAll('#cr-visoes button').forEach(b=>b.classList.toggle('on',b.dataset.visao===crVisao));
+  const dev=!crCliente&&crVisao==='dev',cam=!crCliente&&crVisao==='cam',entregas=crEntregas();
+  g('cr-b-cam').textContent='A caminho ('+entregas.length+')';
+  g('cr-devedores').hidden=!dev;g('cr-corpo').hidden=dev||cam;g('cr-t-parcelas').hidden=!crCliente;
+  g('cr-caminho').hidden=!(cam||(crCliente&&entregas.length));
+  const linhas=CR.filtrar(todas,crFiltro());
   // Só fica selecionado o que está visível, para a baixa em lote nunca atingir linha escondida.
-  const visiveis=new Set(linhas.filter(l=>l.sit.saldo>0).map(l=>l.parcela.id));
+  const visiveis=new Set(dev||cam?[]:linhas.filter(l=>l.sit.saldo>0).map(l=>l.parcela.id));
   crSelecionadas=new Set([...crSelecionadas].filter(id=>visiveis.has(id)));
-  const alerta=new Set(crDados.alertas.map(a=>a.parcela_id));
-  g('cr-corpo').innerHTML=!linhas.length?'<div class="cr-item">Nenhuma parcela neste filtro.</div>':
-    '<div class="cr-tabela-wrap"><table class="cr-tabela"><thead><tr><th><input type="checkbox" aria-label="Selecionar todas" '+(visiveis.size&&crSelecionadas.size===visiveis.size?'checked':'')+' onchange="crSelecionarTodas(this.checked)"></th><th>Vencimento</th><th>Cliente</th><th>Parcela</th><th class="num">Valor</th><th class="num">Pago</th><th class="num">Saldo</th><th>Situação</th><th></th></tr></thead><tbody>'+
-    linhas.map(({parcela:x,sit:t})=>{
-      const quando=t.status==='atrasada'?' há '+(-t.dias)+(t.dias===-1?' dia':' dias'):t.status==='a_vencer'?' em '+t.dias+(t.dias===1?' dia':' dias'):'';
-      const id=vdEsc(x.id);
-      return '<tr><td>'+(t.saldo>0?'<input type="checkbox" class="cr-sel" aria-label="Selecionar parcela" '+(crSelecionadas.has(x.id)?'checked':'')+' onchange="crSelecionar(\''+id+'\',this.checked)">':'')+'</td>'+
-        '<td>'+crData(t.vencimento)+'</td><td>'+(alerta.has(x.id)?'⚠️ ':'')+vdEsc(x.cliente_nome)+'<div style="font-size:11px;color:var(--muted)">'+vdEsc(x.coordenador||'')+' · entrega '+crData(x.data_entrega)+'</div></td>'+
-        '<td>'+Number(x.num)+'/'+Number(x.qtd)+'</td><td class="num">'+crFmt(CR.cent(x.valor_original))+'</td><td class="num">'+crFmt(t.pago)+'</td><td class="num"><strong>'+crFmt(t.saldo)+'</strong></td>'+
-        '<td><span class="cr-st '+t.status+'">'+CR_STATUS[t.status]+quando+'</span>'+(t.parcial?' · parcial':'')+'</td>'+
-        '<td>'+(t.saldo>0?'<button class="cr-acao" onclick="crAbrirAcao(\''+id+'\',\'pagamento\')">Receber</button> <button class="cr-acao" onclick="crAbrirAcao(\''+id+'\',\'nova_data\')">Nova data</button> ':'')+
-        '<button class="cr-acao" onclick="crAbrirAcao(\''+id+'\',\'anotacao\')">Anotar</button> <button class="cr-acao" onclick="crAbrirHistorico(\''+id+'\')">Histórico</button></td></tr>';
-    }).join('')+'</tbody></table></div>';
+  crDesenharTotais(todas,entregas);
+  crDesenharFicha(todas);
+  crDesenharCaminho(entregas);
+  crDesenharDevedores(CR.devedores(linhas,todas,crDados.movimentos));
+  crDesenharParcelas(linhas,visiveis);
+  crDesenharHistorico();
   crAtualizarLote();
+}
+
+function crDesenharTotais(todas,entregas){
+  const caminho=crSoma(entregas,x=>x.e.valorCentavos);
+  const fixo=(rotulo,v,sub,cls)=>'<div class="cr-tot '+(cls||'')+'"><span>'+rotulo+'</span><b>'+crFmt(v)+'</b><small>'+sub+'</small></div>';
+  if(crCliente){
+    const c=CR.carteira(crCliente,todas,crDados.movimentos);
+    const ajustes=[c.juros?'juros +'+crFmt(c.juros):'',c.desconto?'desconto −'+crFmt(c.desconto):'',c.perda?'perda −'+crFmt(c.perda):''].filter(Boolean).join(' · ');
+    g('cr-totais').innerHTML=fixo('Vendido e recebido pelo cliente',c.vendido,'desde o primeiro pedido')+fixo('Pago',c.pago,'pagamentos válidos')+
+      fixo('Em aberto',c.saldo,ajustes||c.abertas+' parcela(s)')+fixo('Vencido',c.vencido,c.vencido?'cobrar':'nada atrasado',c.vencido?'v':'')+fixo('A caminho (sem prazo)',caminho,'fora do total em aberto');
+    return;
+  }
+  const {coord,sit}=crFiltro();
+  const escopo=todas.filter(l=>!coord||l.parcela.coordenador===coord),abertas=escopo.filter(l=>l.sit.saldo>0),r=CR.resumo(abertas);
+  const quantas=k=>abertas.filter(l=>CR.faixa(l.sit)===k).length;
+  const botao=(k,rotulo,v,n,cls)=>'<button class="cr-tot '+cls+(sit===k?' on':'')+'" onclick="crPorSituacao(\''+k+'\')"><span>'+rotulo+'</span><b>'+crFmt(v)+'</b><small>'+n+' parcela'+(n===1?'':'s')+'</small></button>';
+  g('cr-totais').innerHTML=botao('atrasada','Vencido',r.vencido,quantas('atrasada'),'v')+botao('hoje','Vence hoje',r.hoje,quantas('hoje'),'h')+
+    botao('semana','Próximos 7 dias',r.proximos7,quantas('semana'),'')+botao('aberto','Total em aberto',r.aberto,abertas.length,'')+
+    fixo('A caminho (sem prazo)',caminho,'fora do total em aberto')+fixo('Recebido neste mês',CR.recebidoNoMes(escopo,crDados.movimentos,crHoje().slice(0,7)),'pagamentos lançados');
+}
+function crPorSituacao(k){
+  const s=g('cr-f-sit');s.value=s.value===k?'aberto':k;
+  crVisao='venc';
+  crRender();
+}
+
+const crDoCliente=()=>crLinhas().filter(l=>l.parcela.cliente_nome===crCliente);
+function crDesenharFicha(todas){
+  if(!crCliente){g('cr-ficha').innerHTML='';return}
+  const c=CR.carteira(crCliente,todas,crDados.movimentos);
+  const coords=[...new Set([...crDados.parcelas.filter(x=>x.cliente_nome===crCliente).map(x=>x.coordenador),...crDados.caminho.filter(e=>crNome(e.pedido)===crCliente).map(e=>e.pedido.coordenador)].filter(Boolean))];
+  g('cr-ficha').innerHTML='<div class="cr-ficha"><div class="cr-ficha-cab"><div><b>'+vdEsc(crCliente)+'</b><small>'+vdEsc(coords.join(', '))+(coords.length?' · ':'')+'tudo abaixo é só deste cliente, acumulado desde o primeiro pedido</small></div>'+
+    '<div class="cr-nao-imprime"><button class="cr-acao" onclick="crExtrato()">Extrato em PDF</button> <button class="cr-acao" onclick="crEscolher(\'\')">Ver todos</button></div></div>'+
+    (c.saldo?'<div class="cr-linha-acao cr-nao-imprime"><strong>Lançar pagamento</strong><input class="cr-campo" id="cr-valor-cli" inputmode="decimal" placeholder="0,00" aria-label="Valor pago pelo cliente" style="width:140px;text-align:right" oninput="crPlano()" onkeydown="if(event.key===\'Enter\')crPagarCliente()">'+
+      '<input type="date" class="cr-campo" id="cr-data-cli" aria-label="Data do pagamento" value="'+crHoje()+'" max="'+crHoje()+'"><button class="cr-acao pri" id="cr-pagar-cli" onclick="crPagarCliente()">Lançar</button><div class="cr-previa" id="cr-plano">O valor abate primeiro a parcela mais antiga.</div></div>':'')+
+    '<div class="cr-linha-acao cr-nao-imprime"><strong>Anotar cobrança</strong><input class="cr-campo" id="cr-nota" maxlength="300" placeholder="Ex.: liguei hoje, prometeu pagar sexta" aria-label="Anotação de cobrança" style="flex:1;min-width:220px" onkeydown="if(event.key===\'Enter\')crAnotar()"><button class="cr-acao" id="cr-btn-nota" onclick="crAnotar()">Salvar anotação</button></div></div>';
+}
+function crPlano(){
+  const texto=g('cr-valor-cli').value,v=CR.lerValor(texto),r=CR.distribuir(crDoCliente(),v||0);
+  g('cr-plano').innerHTML=!texto.trim()?'O valor abate primeiro a parcela mais antiga.':!(v>0)?'Digite o valor assim: 1.500,00':!r.ok?'Passa do saldo em aberto do cliente ('+crFmt(r.saldoCentavos)+')':
+    r.partes.map(x=>crData(x.sit.vencimento)+' · parcela '+Number(x.parcela.num)+' de '+Number(x.parcela.qtd)+': '+crFmt(x.parte)+(x.parte===x.sit.saldo?' (quita)':' (resta '+crFmt(x.sit.saldo-x.parte)+')')).join('<br>');
+}
+
+// O id nasce aqui e é reaproveitado se o envio falhar: repetir não duplica o lançamento.
+function crIds(assinatura,n){
+  const ids=crPendentes[assinatura]||(crPendentes[assinatura]=[]);
+  while(ids.length<n)ids.push(crId());
+  return ids;
+}
+async function crLancar(assinatura,movimentos,botaoId){
+  if(await crEnviar(movimentos,botaoId))delete crPendentes[assinatura];
+}
+
+async function crPagarCliente(){
+  if(crSalvando||!crCliente)return;
+  const v=CR.lerValor(g('cr-valor-cli').value),data=g('cr-data-cli').value;
+  if(!(v>0)){toast('Digite o valor assim: 1.500,00','error',3500);return}
+  if(!data||data>crHoje()){toast('Informe uma data que não seja futura','error');return}
+  const r=CR.distribuir(crDoCliente(),v);
+  if(!r.ok){toast('O valor passa do saldo em aberto de '+crFmt(r.saldoCentavos),'error',3500);return}
+  const assinatura=['cli',crCliente,v,data].join('|'),ids=crIds(assinatura,r.partes.length);
+  await crLancar(assinatura,r.partes.map((x,i)=>CR.movimento({id:ids[i],parcela_id:x.parcela.id,tipo:'pagamento',valor:x.parte/100,data,texto:'Pagamento de '+crFmt(v)+' do cliente'})),'cr-pagar-cli');
+}
+
+async function crPagarParcela(parcelaId){
+  if(crSalvando)return;
+  const x=crParcela(parcelaId),campo=g('cr-v-'+parcelaId);if(!x||!campo)return;
+  const v=CR.lerValor(campo.value),t=CR.situacao(x,crDados.movimentos,crHoje());
+  if(!(v>0)){toast('Digite o valor assim: 1.500,00','error',3500);return}
+  if(v>t.saldo){toast('O valor passa do saldo de '+crFmt(t.saldo),'error',3500);return}
+  const assinatura=['par',parcelaId,v,crHoje()].join('|'),[id]=crIds(assinatura,1);
+  await crLancar(assinatura,[CR.movimento({id,parcela_id:parcelaId,tipo:'pagamento',valor:v/100,data:crHoje()})],'cr-pg-'+parcelaId);
+}
+function crTudo(parcelaId){
+  const x=crParcela(parcelaId),campo=g('cr-v-'+parcelaId);if(!x||!campo)return;
+  campo.value=(CR.situacao(x,crDados.movimentos,crHoje()).saldo/100).toFixed(2).replace('.',',');campo.focus();
+}
+
+async function crAnotar(){
+  if(crSalvando||!crCliente)return;
+  const texto=g('cr-nota').value.trim();
+  if(!texto){toast('Escreva a anotação','error');return}
+  const assinatura=['nota',crCliente,texto].join('|'),[id]=crIds(assinatura,1);
+  await crLancar(assinatura,[CR.movimento({id,cliente_nome:crCliente,tipo:'anotacao',data:crHoje(),texto})],'cr-btn-nota');
+}
+
+function crTextoPrevia(e,data){
+  const r=CR.receberEntrega(e,data,crHoje());
+  if(!r.ok)return data?CR_ERRO_DATA[r.erro]:'Informe a data para ver os vencimentos';
+  return r.parcelas.map(x=>crData(x.vencimento_original)+' · '+crFmt(CR.cent(x.valor_original))).join('<br>');
+}
+function crDesenharCaminho(entregas){
+  g('cr-caminho').innerHTML='<h2>A caminho do cliente · '+entregas.length+' · '+crFmt(crSoma(entregas,x=>x.e.valorCentavos))+'</h2><p>O prazo ainda não está contando. Informe o dia em que o cliente recebeu.</p>'+
+    (!entregas.length?'<div class="cr-vazio">Nenhuma entrega esperando a data de recebimento.</div>':
+    '<table class="cr-tabela"><thead><tr><th>Cliente</th><th>Faturado em</th><th>No caminho há</th><th class="num">Valor</th><th>Prazo</th><th class="cr-nao-imprime">Cliente recebeu em</th><th class="cr-nao-imprime">Vencimentos que serão criados</th></tr></thead><tbody>'+
+    entregas.map(({e,i})=>{
+      const data=crDatasRec[e.pedido.id+'|'+e.chave]||'',dias=crEntre(e.dataFaturamento,crHoje());
+      return '<tr><td><button class="cr-link" onclick="crEscolherN('+crIndice(crNome(e.pedido))+')">'+vdEsc(crNome(e.pedido))+'</button><small>'+vdEsc(e.pedido.coordenador||'')+'</small></td><td>'+crData(e.dataFaturamento)+'</td><td>'+(dias<=0?'saiu hoje':crDias(dias))+'</td><td class="num"><strong>'+crFmt(e.valorCentavos)+'</strong></td><td>'+vdEsc(vdPrazoLabel(e.pedido))+'</td>'+
+        '<td class="cr-nao-imprime"><div class="cr-lanc"><input type="date" id="cr-rec-'+i+'" aria-label="Data em que o cliente recebeu" min="'+e.dataFaturamento+'" max="'+crHoje()+'" value="'+vdEsc(data)+'" oninput="crPrevia('+i+')"><button class="cr-acao pri" id="cr-ini-'+i+'" onclick="crIniciarPrazo('+i+')">Iniciar prazo</button></div></td>'+
+        '<td class="cr-previa cr-nao-imprime" id="cr-previa-'+i+'">'+crTextoPrevia(e,data)+'</td></tr>';
+    }).join('')+'</tbody></table>');
+}
+function crPrevia(i){
+  const e=crDados.caminho[i];if(!e)return;
+  const data=g('cr-rec-'+i).value;
+  crDatasRec[e.pedido.id+'|'+e.chave]=data;
+  g('cr-previa-'+i).innerHTML=crTextoPrevia(e,data);
+}
+async function crIniciarPrazo(i){
+  if(crSalvando)return;
+  const e=crDados.caminho[i];if(!e)return;
+  const data=g('cr-rec-'+i).value,r=CR.receberEntrega(e,data,crHoje());
+  if(!r.ok){toast(CR_ERRO_DATA[r.erro]+(r.erro==='antes_do_faturamento'?' ('+crData(e.dataFaturamento)+')':''),'error',3500);return}
+  if(!confirm(crNome(e.pedido)+' recebeu em '+crData(data)+'?\n\nVencimentos:\n'+r.parcelas.map(x=>crData(x.vencimento_original)+' · '+crFmt(CR.cent(x.valor_original))).join('\n')))return;
+  crSalvando=true;
+  const botao=g('cr-ini-'+i);if(botao)botao.disabled=true;
+  try{
+    const resposta=await crGravar('cr_parcelas',r.parcelas);
+    if(!resposta.ok&&resposta.status!==409)throw new Error('iniciar prazo: '+resposta.status);
+    delete crDatasRec[e.pedido.id+'|'+e.chave];
+    toast(resposta.ok?'Prazo iniciado':'Essa entrega já tinha prazo iniciado',resposta.ok?'ok':'info');
+  }catch(erro){console.error(erro);toast('Não foi possível iniciar o prazo. Tente de novo.','error',4000);}
+  finally{await crCarregar();crSalvando=false;if(botao)botao.disabled=false;}
+}
+
+function crDesenharDevedores(d){
+  const total=k=>crFmt(crSoma(d,c=>c[k]));
+  g('cr-devedores').innerHTML='<table class="cr-tabela"><thead><tr><th>Cliente</th><th>Coordenador</th><th class="num">Em aberto</th><th class="num">Vencido</th><th>Maior atraso</th><th>Próximo vencimento</th><th>Último pagamento</th></tr></thead><tbody>'+
+    (d.map(c=>'<tr class="abre" onclick="crEscolherN('+crIndice(c.cliente)+')"><td><button class="cr-link">'+vdEsc(c.cliente)+'</button></td><td>'+vdEsc(c.coordenadores.join(', '))+'</td><td class="num"><strong>'+crFmt(c.saldo)+'</strong></td><td class="num '+(c.vencido?'cr-verm':'')+'">'+crFmt(c.vencido)+'</td><td>'+(c.atraso?crDias(c.atraso):'—')+'</td><td>'+(c.proximo?crData(c.proximo.sit.vencimento)+' · '+crFmt(c.proximo.sit.saldo):'—')+'</td><td>'+(c.ultimo?crData(c.ultimo.data)+' · '+crFmt(c.ultimo.valor):'Nenhum')+'</td></tr>').join('')||'<tr><td colspan="7" class="cr-vazio">Nenhum cliente com esses filtros.</td></tr>')+
+    '</tbody><tfoot><tr><td colspan="2">Total do filtro · '+d.length+' cliente'+(d.length===1?'':'s')+'</td><td class="num">'+total('saldo')+'</td><td class="num">'+total('vencido')+'</td><td colspan="3"></td></tr></tfoot></table>';
+}
+
+function crDesenharParcelas(linhas,visiveis){
+  const alerta=new Set(crDados.alertas.map(a=>a.parcela_id));
+  const colunas=l=>'<td class="num">'+crFmt(crSoma(l.filter(x=>x.sit.status!=='cancelada'),x=>CR.cent(x.parcela.valor_original)))+'</td><td class="num">'+crFmt(crSoma(l,x=>x.sit.pago))+'</td><td class="num">'+crFmt(crSoma(l,x=>x.sit.saldo))+'</td>';
+  const linha=({parcela:x,sit:t})=>{
+    const id=vdEsc(x.id);
+    const quando=t.status==='atrasada'?crDias(-t.dias)+' em atraso':t.status==='a_vencer'?(t.dias===1?'Falta 1 dia':'Faltam '+t.dias+' dias'):CR_STATUS[t.status];
+    return '<tr><td class="cr-nao-imprime">'+(t.saldo>0?'<input type="checkbox" class="cr-sel" aria-label="Selecionar parcela" '+(crSelecionadas.has(x.id)?'checked':'')+' onchange="crSelecionar(\''+id+'\',this.checked)">':'')+'</td>'+
+      '<td id="cr-venc-'+id+'">'+(t.saldo>0?'<button class="cr-data" title="Combinar nova data" onclick="crEditarData(\''+id+'\')">'+crData(t.vencimento)+'</button>':crData(t.vencimento))+'</td>'+
+      '<td><span class="cr-st '+t.status+'">'+quando+'</span>'+(t.parcial?'<small>parcial</small>':'')+'</td>'+
+      '<td>'+(alerta.has(x.id)?'⚠️ ':'')+'<button class="cr-link" onclick="crEscolherN('+crIndice(x.cliente_nome)+')">'+vdEsc(x.cliente_nome)+'</button><small>'+vdEsc(x.coordenador||'')+'</small></td>'+
+      '<td>'+crData(x.data_entrega)+(x.data_faturamento?'<small>faturado '+crData(x.data_faturamento)+'</small>':'')+'</td>'+
+      '<td>'+Number(x.num)+' de '+Number(x.qtd)+'</td><td class="num">'+crFmt(CR.cent(x.valor_original))+'</td><td class="num">'+crFmt(t.pago)+'</td><td class="num"><strong>'+crFmt(t.saldo)+'</strong></td>'+
+      '<td class="cr-nao-imprime">'+(t.saldo>0?'<div class="cr-lanc"><input id="cr-v-'+id+'" inputmode="decimal" placeholder="0,00" aria-label="Valor recebido hoje" onkeydown="if(event.key===\'Enter\')crPagarParcela(\''+id+'\')"><button class="cr-acao pri" id="cr-pg-'+id+'" onclick="crPagarParcela(\''+id+'\')">Lançar</button><button class="cr-acao" title="Preenche o saldo inteiro" onclick="crTudo(\''+id+'\')">Tudo</button></div>':'')+'</td>'+
+      '<td class="cr-nao-imprime"><button class="cr-acao" onclick="crAbrirHistorico(\''+id+'\')">Detalhes</button></td></tr>';
+  };
+  const corpo=CR_GRUPOS.map(([k,nome])=>{
+    const l=linhas.filter(x=>CR.faixa(x.sit)===k);
+    return !l.length?'':'<tr class="grupo '+k+'"><td class="cr-nao-imprime"></td><td colspan="5">'+nome+' · '+l.length+'</td>'+colunas(l)+'<td class="cr-nao-imprime" colspan="2"></td></tr>'+l.map(linha).join('');
+  }).join('');
+  g('cr-corpo').innerHTML='<table class="cr-tabela"><thead><tr><th class="cr-nao-imprime"><input type="checkbox" aria-label="Selecionar todas" '+(visiveis.size&&crSelecionadas.size===visiveis.size?'checked':'')+' onchange="crSelecionarTodas(this.checked)"></th><th>Vencimento</th><th>Situação</th><th>Cliente</th><th>Cliente recebeu</th><th>Parcela</th><th class="num">Valor</th><th class="num">Pago</th><th class="num">Saldo</th><th class="cr-nao-imprime">Lançar pagamento hoje (R$)</th><th class="cr-nao-imprime"></th></tr></thead><tbody>'+
+    (corpo||'<tr><td colspan="11" class="cr-vazio">Nenhuma parcela com esses filtros.</td></tr>')+
+    '</tbody><tfoot><tr><td class="cr-nao-imprime"></td><td colspan="5">Total do que está na tela · '+linhas.length+' parcela'+(linhas.length===1?'':'s')+'</td>'+colunas(linhas)+'<td class="cr-nao-imprime" colspan="2"></td></tr></tfoot></table>';
+}
+function crEditarData(parcelaId){
+  const x=crParcela(parcelaId),celula=g('cr-venc-'+parcelaId);if(!x||!celula)return;
+  const atual=CR.situacao(x,crDados.movimentos,crHoje()).vencimento,id=vdEsc(parcelaId);
+  celula.innerHTML='<div class="cr-lanc"><input type="date" id="cr-nd-'+id+'" value="'+atual+'" aria-label="Novo vencimento"><button class="cr-acao pri" id="cr-ndb-'+id+'" onclick="crSalvarData(\''+id+'\')">Salvar</button><button class="cr-acao" onclick="crRender()">Voltar</button></div>';
+}
+async function crSalvarData(parcelaId){
+  if(crSalvando)return;
+  const x=crParcela(parcelaId),campo=g('cr-nd-'+parcelaId);if(!x||!campo)return;
+  const novo=campo.value;
+  if(!novo){toast('Informe o novo vencimento','error');return}
+  if(novo===CR.situacao(x,crDados.movimentos,crHoje()).vencimento){crRender();return}
+  const assinatura=['data',parcelaId,novo].join('|'),[id]=crIds(assinatura,1);
+  await crLancar(assinatura,[CR.movimento({id,parcela_id:parcelaId,tipo:'nova_data',data:crHoje(),novo_vencimento:novo})],'cr-ndb-'+parcelaId);
+}
+
+function crTextoEvento(e){
+  const x=e.parcela,ref=e.mov&&x?' · parcela '+Number(x.num)+' de '+Number(x.qtd)+' (recebida em '+crData(x.data_entrega)+')':'';
+  const obs=e.mov&&e.mov.texto?' · '+e.mov.texto:'';
+  if(e.tipo==='faturado')return 'Faturado '+crFmt(e.valor);
+  if(e.tipo==='recebido')return 'Cliente recebeu · prazo começou';
+  if(e.tipo==='corrigido')return 'Recebimento informado nesta data ('+crFmt(e.valor)+'), depois corrigido';
+  if(e.tipo==='anotacao')return 'Anotação: '+(e.mov.texto||'')+ref;
+  if(e.tipo==='estorno')return 'Estorno de lançamento'+ref;
+  if(e.tipo==='nova_data')return 'Vencimento mudou para '+crData(e.mov.novo_vencimento)+ref+obs;
+  return CR_TIPOS[e.tipo]+(e.anulado?' (estornado)':'')+' de '+crFmt(e.valor)+ref+obs;
+}
+function crDesenharHistorico(){
+  const el=g('cr-historico');el.hidden=!crCliente;if(!crCliente){el.innerHTML='';return}
+  const de=g('cr-h-de')?g('cr-h-de').value:'',ate=g('cr-h-ate')?g('cr-h-ate').value:'';
+  const h=CR.periodo(CR.historico(crCliente,crDados.parcelas,crDados.movimentos),de,ate);
+  el.innerHTML='<div class="cr-barra" style="justify-content:space-between;margin:0;padding-right:14px"><h2>Histórico completo'+(de?' · de '+crData(de):'')+(ate?' · até '+crData(ate):'')+'</h2><div class="cr-barra cr-nao-imprime" style="margin:0"><label>De <input type="date" class="cr-campo" id="cr-h-de" value="'+de+'" onchange="crDesenharHistorico()"></label><label>até <input type="date" class="cr-campo" id="cr-h-ate" value="'+ate+'" onchange="crDesenharHistorico()"></label></div></div>'+
+    '<table class="cr-tabela"><thead><tr><th>Data</th><th>O que aconteceu</th><th class="num">Venda / juros</th><th class="num">Pagamento / abatimento</th><th class="num">Saldo devedor</th></tr></thead><tbody>'+
+    (h.anterior===null?'':'<tr><td>'+crData(de)+'</td><td><strong>Saldo anterior</strong></td><td></td><td></td><td class="num"><strong>'+crFmt(h.anterior)+'</strong></td></tr>')+
+    (h.linhas.map(e=>'<tr class="'+(e.anulado?'anulado':'')+'"><td>'+crData(e.data)+'</td><td class="txt">'+vdEsc(crTextoEvento(e))+'</td><td class="num">'+(e.deb?crFmt(e.deb):'')+'</td><td class="num cr-verde">'+(e.cred?crFmt(e.cred):'')+'</td><td class="num"><strong>'+crFmt(e.saldo)+'</strong></td></tr>').join('')||'<tr><td colspan="5" class="cr-vazio">Nada nesse período.</td></tr>')+'</tbody></table>';
+}
+function crExtrato(){
+  document.body.classList.add('cr-imprimindo');
+  window.addEventListener('afterprint',()=>document.body.classList.remove('cr-imprimindo'),{once:true});
+  window.print();
 }
 
 function crSelecionar(id,marcado){if(marcado)crSelecionadas.add(id);else crSelecionadas.delete(id);crAtualizarLote();}
@@ -2047,14 +2334,15 @@ async function crSalvarMovimento(){
   if(crSalvando)return;
   const f=crForm,x=f&&crParcela(f.parcelaId);if(!x)return;
   const t=CR.situacao(x,crDados.movimentos,crHoje());
-  const valor=g('cr-valor')?vdParseValor(g('cr-valor').value):0;
+  const centavos=g('cr-valor')?CR.lerValor(g('cr-valor').value):0;
   const data=g('cr-data').value,texto=g('cr-texto').value.trim(),novo=g('cr-novo-venc')?g('cr-novo-venc').value:null;
-  if(g('cr-valor')&&!(valor>0)){toast('Informe um valor maior que zero','error');return}
-  if(['pagamento','desconto','perda'].includes(f.tipo)&&CR.cent(valor)>t.saldo){toast('Valor maior que o saldo da parcela','error');return}
+  if(g('cr-valor')&&!(centavos>0)){toast('Digite o valor assim: 1.500,00','error',3500);return}
+  if(f.tipo==='cancelamento'&&t.pago>0){toast('Estorne o pagamento antes de cancelar a parcela','error',3500);return}
+  if(['pagamento','desconto','perda'].includes(f.tipo)&&centavos>t.saldo){toast('Valor maior que o saldo da parcela','error');return}
   if(!data||data>crHoje()){toast('Informe uma data que não seja futura','error');return}
   if(f.tipo==='nova_data'&&!novo){toast('Informe o novo vencimento','error');return}
   if(['anotacao','perda','cancelamento'].includes(f.tipo)&&!texto){toast('Escreva a anotação ou o motivo','error');return}
-  await crEnviar([{id:f.id,parcela_id:x.id,tipo:f.tipo,valor:CR.cent(valor)/100,data,novo_vencimento:novo,texto:texto||null,estorna_id:null}],'cr-salvar');
+  await crEnviar([CR.movimento({id:f.id,parcela_id:x.id,tipo:f.tipo,valor:(centavos||0)/100,data,novo_vencimento:novo,texto})],'cr-salvar');
 }
 
 // Única porta de gravação de movimentos. 409 = já estava gravado.
@@ -2078,24 +2366,37 @@ function crAbrirHistorico(parcelaId){
   const x=crParcela(parcelaId);if(!x)return;
   const t=CR.situacao(x,crDados.movimentos,crHoje()),id=vdEsc(x.id);
   const movs=crDados.movimentos.filter(m=>m.parcela_id===x.id).sort((a,b)=>String(a.created_at||'').localeCompare(String(b.created_at||'')));
-  const validos=new Set(CR.movimentosValidos(movs).map(m=>m.id));
+  const validos=new Set(CR.movimentosValidos(movs).map(m=>m.id)),corrigida=CR.corrigidas(movs).has(x.id);
   const linhas=movs.map(m=>{
     const vale=validos.has(m.id);
     return '<div class="cr-item" style="'+(!vale&&m.tipo!=='estorno'?'text-decoration:line-through;opacity:.6':'')+'"><strong>'+CR_TIPOS[m.tipo]+'</strong> · '+crData(m.data)+
       (CR.cent(m.valor)?' · '+crFmt(CR.cent(m.valor)):'')+(m.novo_vencimento?' · vence '+crData(m.novo_vencimento):'')+
       (m.texto?'<div>'+vdEsc(m.texto)+'</div>':'')+
-      (vale?'<div class="cr-barra"><button class="cr-acao" onclick="crEstornar(\''+vdEsc(m.id)+'\')">Estornar</button></div>':'')+'</div>';
+      (vale&&CR.podeEstornar(m,movs,x).ok?'<div class="cr-barra"><button class="cr-acao" onclick="crEstornar(\''+vdEsc(m.id)+'\')">Estornar</button></div>':'')+'</div>';
   }).join('');
-  const acoes=t.status==='cancelada'?['anotacao']:t.saldo>0?['pagamento','nova_data','anotacao','juros','desconto','perda','cancelamento']:['anotacao','juros','cancelamento'];
+  const acoes=corrigida?[]:t.status==='cancelada'?['anotacao']:t.saldo>0?['pagamento','nova_data','anotacao','juros','desconto','perda','cancelamento']:['anotacao','juros','cancelamento'];
   crModal('<div class="modal-title">Histórico</div><div class="modal-sub">'+crDesc(x)+' · saldo '+crFmt(t.saldo)+'<br>Entrega '+crData(x.data_entrega)+' · vencimento original '+crData(x.vencimento_original)+'</div>'+
     (linhas||'<div class="cr-item">Nenhum movimento ainda.</div>')+
-    '<div class="cr-barra" style="margin-top:12px">'+acoes.map(a=>'<button class="cr-acao" onclick="crAbrirAcao(\''+id+'\',\''+a+'\')">'+CR_TIPOS[a]+'</button>').join('')+'<button class="cr-acao" onclick="crFecharModal()">Fechar</button></div>');
+    '<div class="cr-barra" style="margin-top:12px">'+acoes.map(a=>'<button class="cr-acao" onclick="crAbrirAcao(\''+id+'\',\''+a+'\')">'+CR_TIPOS[a]+'</button>').join('')+(corrigida?'':'<button class="cr-acao" onclick="crCorrigirRecebimento(\''+id+'\')">Corrigir a data em que o cliente recebeu</button>')+'<button class="cr-acao" onclick="crFecharModal()">Fechar</button></div>');
 }
 
 async function crEstornar(movId){
-  const m=crDados.movimentos.find(y=>y.id===movId);if(!m||m.tipo==='estorno')return;
+  const m=crDados.movimentos.find(y=>y.id===movId);if(!m)return;
+  const pode=CR.podeEstornar(m,crDados.movimentos,crParcela(m.parcela_id));
+  if(!pode.ok){toast(pode.motivo,'error',3500);return}
   if(!confirm('Estornar este lançamento de '+CR_TIPOS[m.tipo].toLowerCase()+'? Ele continua no histórico, mas deixa de valer.'))return;
-  await crEnviar([{id:crypto.randomUUID(),parcela_id:m.parcela_id,tipo:'estorno',valor:0,data:crHoje(),novo_vencimento:null,texto:null,estorna_id:m.id}]);
+  await crEnviar([CR.movimento({id:crId(),parcela_id:m.parcela_id,tipo:'estorno',data:crHoje(),estorna_id:m.id})]);
+}
+
+// Nada é editado: as parcelas são canceladas com o motivo da correção e a entrega volta para "A caminho".
+async function crCorrigirRecebimento(parcelaId){
+  if(crSalvando)return;
+  const x=crParcela(parcelaId);if(!x)return;
+  const r=CR.corrigirRecebimento(crDados.parcelas.filter(y=>y.pedido_id===x.pedido_id&&y.remessa_chave===x.remessa_chave),crDados.movimentos);
+  if(!r.ok){toast('Estorne antes os pagamentos, juros, descontos e perdas desta entrega','error',4000);return}
+  const onde=String(x.remessa_chave).startsWith('manual:')?'Conferir':'A caminho';
+  if(!confirm('Cancelar '+r.parcelaIds.length+' parcela(s) desta entrega e devolver para "'+onde+'", para informar a data certa?'))return;
+  await crEnviar(r.parcelaIds.map(id=>CR.movimento({id:crId(),parcela_id:id,tipo:'cancelamento',data:crHoje(),texto:CR.CORRECAO})));
 }
 
 async function crBaixaLote(){
@@ -2105,16 +2406,16 @@ async function crBaixaLote(){
   const hoje=crHoje(),unica=g('cr-lote-data').value;
   if(unica>hoje){toast('A data do pagamento não pode ser futura','error');return}
   if(!confirm('Marcar '+linhas.length+' parcela(s) como pagas, no total de '+crFmt(crTotalSelecionado())+'?'))return;
-  const ok=await crEnviar(linhas.map(l=>({id:crypto.randomUUID(),parcela_id:l.parcela.id,tipo:'pagamento',valor:l.sit.saldo/100,
-    data:unica||(l.sit.vencimento<hoje?l.sit.vencimento:hoje),novo_vencimento:null,texto:'Baixa em lote',estorna_id:null})),'cr-lote-btn');
+  const ok=await crEnviar(linhas.map(l=>CR.movimento({id:crId(),parcela_id:l.parcela.id,tipo:'pagamento',valor:l.sit.saldo/100,
+    data:unica||(l.sit.vencimento<hoje?l.sit.vencimento:hoje),texto:'Baixa em lote'})),'cr-lote-btn');
   if(!ok)await crCarregar();
 }
 
 function crAbrirConferir(){
   if(!crDados.ok)return;
-  crModal('<div class="modal-title">Conferir</div><div class="modal-sub">Valores faturados que ainda não viraram parcela. Informe a data da entrega.</div>'+
-    (crDados.conferir.map(({pedido:p,motivo})=>{
-      const id=vdEsc(p.id),falta=CR.remessaManual(p,crHoje(),crDados.parcelas,crDados.movimentos).valorCentavos;
+  crModal('<div class="modal-title">Conferir</div><div class="modal-sub">Valores faturados que não estão em parcela nem a caminho. Informe o dia em que o cliente recebeu.</div>'+
+    (crDados.conferir.map(({pedido:p,motivo,valorCentavos:falta})=>{
+      const id=vdEsc(p.id);
       return '<div class="cr-item"><strong>'+vdEsc(p.cliente_nome)+'</strong> · '+crFmt(falta)+' · '+vdEsc(vdPrazoLabel(p))+'<div>'+CR_MOTIVOS[motivo]+(p.created_at?' · pedido de '+crData(CR.dataSP(p.created_at)):'')+'</div>'+
         '<div class="cr-barra"><input type="date" class="client-filter" id="cr-conf-'+id+'" max="'+crHoje()+'"><button class="cr-acao" id="cr-conf-btn-'+id+'" onclick="crConferir(\''+id+'\',g(\'cr-conf-'+id+'\').value)">Criar parcelas</button></div></div>';
     }).join('')||'<div class="cr-item">Nada para conferir.</div>')+
@@ -2124,8 +2425,9 @@ function crAbrirConferir(){
 async function crConferir(pedidoId,dataEntrega){
   if(crSalvando)return;
   const p=crDados.pedidos.find(y=>y.id===pedidoId);if(!p)return;
-  if(!dataEntrega||dataEntrega>crHoje()){toast('Informe a data da entrega (não pode ser futura)','error');return}
-  const novas=CR.parcelar(p,CR.remessaManual(p,dataEntrega,crDados.parcelas,crDados.movimentos));
+  if(!dataEntrega||dataEntrega>crHoje()){toast('Informe o dia em que o cliente recebeu (não pode ser futuro)','error');return}
+  const reservado=crSoma(crDados.caminho.filter(e=>e.pedido.id===pedidoId),e=>e.valorCentavos);
+  const novas=CR.parcelar(p,CR.remessaManual(p,dataEntrega,crDados.parcelas,crDados.movimentos,reservado));
   if(!novas.length){toast('Não há valor a lançar neste pedido','info');return}
   crSalvando=true;
   const botao=g('cr-conf-btn-'+pedidoId);if(botao)botao.disabled=true;
@@ -2156,12 +2458,13 @@ async function crResolverAlerta(parcelaId,motivo,decisao){
   if(crSalvando||!crParcela(parcelaId))return;
   let tipo='anotacao',texto='ALERTA MANTIDO: '+motivo;
   if(decisao==='cancelar'){
+    if(CR.situacao(crParcela(parcelaId),crDados.movimentos,crHoje()).pago>0){toast('Estorne o pagamento antes de cancelar a parcela','error',3500);return}
     const resposta=prompt('Motivo do cancelamento:');
     if(resposta===null)return;
     if(!resposta.trim()){toast('Informe o motivo','error');return}
     tipo='cancelamento';texto=resposta.trim();
   }
-  if(await crEnviar([{id:crypto.randomUUID(),parcela_id:parcelaId,tipo,valor:0,data:crHoje(),novo_vencimento:null,texto,estorna_id:null}]))crAbrirAlertas();
+  if(await crEnviar([CR.movimento({id:crId(),parcela_id:parcelaId,tipo,data:crHoje(),texto})]))crAbrirAlertas();
 }
 
 // ── PREMIAÇÃO ──
