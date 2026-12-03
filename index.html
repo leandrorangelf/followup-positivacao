@@ -16,6 +16,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/3.5.17/d3.min.js"></script>
 <script src="https://d3js.org/topojson.v1.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/datamaps/0.5.9/datamaps.bra.min.js"></script>
+<script src="/receber-calc.js"></script>
 <style>
 
 :root{--bg:#f4f7fb;--card:#ffffff;--border:#d9e2ee;--text:#172136;--muted:#52627a;--accent:#0f9fa8;--accent-light:#dff7f7;--navy:#10213f;--navy-2:#182d50;--purple:#5b4bd6;--purple-2:#7969e8;--purple-soft:#eeebff;--canvas:#f4f7fb;--surface:#ffffff;--ink:#172136;--line:#d9e2ee;--soft:#f4f7fb;--success:#199a63;--warning:#d97706;--danger:#dc2626;--green:#15803d;--green-bg:#DCFCE7;--amber:#b45309;--amber-bg:#FEF3C7;--gray:#64748b;--gray-bg:#edf2f7;--red:#b91c1c;--red-bg:#FEE2E2;--r-sm:8px;--r-md:12px;--r-lg:18px;--r-pill:999px;--shadow-sm:0 1px 4px rgba(16,33,63,.06);--shadow-lg:0 18px 60px rgba(16,33,63,.16);--focus-ring:0 0 0 3px rgba(15,159,168,.18)}
@@ -712,6 +713,14 @@ body.tv-mode #app-shell,body.tv-mode .screen:not(#s-tv),body.tv-mode #toast{disp
   #s-relatorios .section-head .admin-tab{flex:0 0 auto}
 }
 :where(button,input,select,textarea,a):focus-visible{outline:none;box-shadow:var(--focus-ring);border-color:var(--purple)}
+.cr-totais{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}.cr-totais .dash-snap-card{min-height:0}.cr-totais .dash-snap-value{font-size:22px}
+.cr-barra{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.cr-tabela-wrap{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:var(--r-sm)}
+.cr-tabela{width:100%;border-collapse:collapse;font-size:13px;min-width:820px}.cr-tabela th,.cr-tabela td{padding:10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}.cr-tabela .num{text-align:right;font-variant-numeric:tabular-nums}
+.cr-st{font-weight:700;font-size:12px}.cr-st.atrasada{color:#B91C1C}.cr-st.hoje{color:#B45309}.cr-st.paga{color:#15803D}.cr-st.perdida,.cr-st.cancelada{color:var(--muted)}
+.cr-acao{padding:6px 9px;font-size:12px;cursor:pointer;border:1px solid var(--border);border-radius:var(--r-sm);background:var(--card);color:var(--text);font-family:inherit}
+.cr-item{border-bottom:1px solid var(--line);padding:12px 0;font-size:13px}.cr-item .cr-barra{margin:8px 0 0}
+@media(max-width:700px){.cr-totais{grid-template-columns:repeat(2,1fr)}}
 </style>
 </head>
 <body>
@@ -812,6 +821,10 @@ body.tv-mode #app-shell,body.tv-mode .screen:not(#s-tv),body.tv-mode #toast{disp
     <button class="side-link" id="side-dash" onclick="navTo('dash')">
       <svg class="side-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7.5" height="7.5" rx="1.4"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.4"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.4"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.4"/></svg>
       <span>Dashboard</span>
+    </button>
+    <button class="side-link" id="side-receber" onclick="navTo('receber')" style="display:none">
+      <svg class="side-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg>
+      <span>A Receber</span>
     </button>
     <button class="side-link" id="side-vendas" onclick="navTo('vendas')">
       <svg class="side-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/><path d="M3 4h2l2.3 12.2a2 2 0 0 0 2 1.6h7.6a2 2 0 0 0 2-1.6L21 8H6.2"/></svg>
@@ -1541,6 +1554,39 @@ body.tv-mode #app-shell,body.tv-mode .screen:not(#s-tv),body.tv-mode #toast{disp
 </div>
 
 <!-- LOG DE ATIVIDADES -->
+<div id="s-receber" class="screen" style="display:none">
+  <div class="page-pad">
+    <div class="section-head">
+      <div><div class="section-title">A Receber</div><div class="section-sub">Vencimentos dos pedidos OFF. Visível só para você.</div></div>
+      <div class="cr-barra" style="margin:0">
+        <button class="cr-acao" id="cr-btn-conferir" onclick="crAbrirConferir()">Conferir</button>
+        <button class="cr-acao" id="cr-btn-alertas" onclick="crAbrirAlertas()">Alertas</button>
+        <button class="cr-acao" onclick="crCarregar()">Atualizar</button>
+      </div>
+    </div>
+    <div class="cr-totais" id="cr-totais"></div>
+    <div class="cr-barra">
+      <select id="cr-f-sit" class="client-filter" onchange="crRender()">
+        <option value="aberto">Em aberto</option><option value="atrasada">Atrasadas</option><option value="hoje">Vence hoje</option>
+        <option value="a_vencer">A vencer</option><option value="paga">Pagas</option><option value="perdida">Perdidas</option>
+        <option value="cancelada">Canceladas</option><option value="todas">Todas</option>
+      </select>
+      <select id="cr-f-cli" class="client-filter" onchange="crRender()" style="min-width:180px"></select>
+      <label style="font-size:12px;color:var(--muted)">de <input type="date" id="cr-f-de" class="client-filter" onchange="crRender()"></label>
+      <label style="font-size:12px;color:var(--muted)">até <input type="date" id="cr-f-ate" class="client-filter" onchange="crRender()"></label>
+      <strong id="cr-total-filtro" style="font-size:13px"></strong>
+    </div>
+    <div class="cr-barra" id="cr-lote" style="display:none">
+      <span id="cr-lote-info" style="font-size:13px"></span>
+      <label style="font-size:12px;color:var(--muted)">data do pagamento (vazio = vencimento de cada uma) <input type="date" id="cr-lote-data" class="client-filter"></label>
+      <button class="cr-acao" id="cr-lote-btn" onclick="crBaixaLote()">Marcar selecionadas como pagas</button>
+    </div>
+    <div id="cr-corpo"></div>
+  </div>
+  <div class="bottom-nav" id="nav-receber"></div>
+</div>
+<div class="modal-bg" id="modal-cr" onclick="if(event.target===this)crFecharModal()"><div class="modal" id="cr-modal"></div></div>
+
 <div id="s-log" class="screen" style="display:none">
   <div class="page-pad">
     <div class="section-head">
@@ -1782,7 +1828,7 @@ async function sb(path,opts={}){
 }
 
 function show(id){
-  ['s-login','s-tv','s-gestao','s-planilha','s-dash','s-ped','s-cli','s-metas','s-vendas','s-premiacao','s-pote-ouro','s-forecast','s-agenda','s-vfn','s-vficha','s-log','s-registro','s-relatorios','s-fabrica','s-evocli','s-gnre'].forEach(screenId=>{
+  ['s-login','s-tv','s-gestao','s-planilha','s-dash','s-ped','s-cli','s-metas','s-vendas','s-premiacao','s-pote-ouro','s-forecast','s-agenda','s-vfn','s-vficha','s-log','s-registro','s-relatorios','s-fabrica','s-evocli','s-gnre','s-receber'].forEach(screenId=>{
     const screen=g(screenId);
     if(screen)screen.style.display='none';
   });
@@ -1810,6 +1856,7 @@ function renderNav(navId,active){
     {id:'agenda',icon:'calendar',label:'Agenda'},
     {id:'registro',icon:'document',label:'Registro'},
     {id:'gnre',icon:'document',label:'GNRE'},
+    ...(user==='admin'?[{id:'receber',icon:'money',label:'A Receber'}]:[]),
   ]:isDiretoria?[
     {id:'gestao',icon:'tv',label:'Gestão'},
     {id:'planilha',icon:'clipboard',label:'Planilha'},
@@ -1838,6 +1885,7 @@ function renderNav(navId,active){
 }
 
 function navTo(id){
+  if(id==='receber'&&user!=='admin'){toast('Acesso restrito','error');return;}
   if(isDiretoria && !['dash','vendas','forecast','relatorios','fabrica','evocli','gestao','planilha','gnre','agenda','tv','poteouro'].includes(id)){toast('Perfil Diretoria é somente leitura','error');return;}
   if(isFabiano()&&!['vendas','registro','gnre'].includes(id)){toast('Fabiano acessa apenas Vendas e Registro','error');return;}
   if(user==='vagner'&&['log'].includes(id)){toast('Acesso não disponível para este perfil','error');return;}
@@ -1859,8 +1907,116 @@ function navTo(id){
   else if(id==='gestao'){irGestao();}
   else if(id==='planilha'){irPlanilha();}
   else if(id==='gnre'){irGnre();}
+  else if(id==='receber'){irReceber();}
   else if(id==='vficha'){irVendas();vdIrFicha();}
 }
+
+// ── A RECEBER (pedidos OFF · só admin) ──
+const crVazio=()=>({ok:false,pedidos:[],parcelas:[],movimentos:[],conferir:[],alertas:[]});
+let crDados=crVazio(),crCarregando=false,crSelecionadas=new Set();
+const crHoje=()=>CR.dataSP(new Date().toISOString());
+const crData=d=>d?d.split('-').reverse().join('/'):'';
+const crFmt=c=>vdFmt(c/100);
+const CR_STATUS={atrasada:'Atrasada',hoje:'Vence hoje',a_vencer:'A vencer',paga:'Paga',perdida:'Perdida',cancelada:'Cancelada'};
+
+function crLimpar(){crDados=crVazio();crSelecionadas=new Set();crFecharModal();if(g('cr-corpo'))g('cr-corpo').innerHTML='';if(g('cr-totais'))g('cr-totais').innerHTML='';}
+
+async function irReceber(){
+  if(user!=='admin')return;
+  show('s-receber');
+  renderNav('nav-receber','receber');
+  await crCarregar();
+}
+
+// Não usa sb(): ele devolve [] quando a API falha, e aqui isso significaria "ninguém te deve".
+async function crListar(tabela,query){
+  const todos=[];
+  for(let offset=0;;offset+=1000){
+    const r=await fetch('/api/db/'+tabela+'?'+query+'&order=id&limit=1000&offset='+offset,{credentials:'same-origin'});
+    if(!r.ok)throw new Error(tabela+': '+r.status);
+    const lote=await r.json();
+    if(!Array.isArray(lote))throw new Error(tabela+': resposta inválida');
+    todos.push(...lote);
+    if(lote.length<1000)return todos;
+  }
+}
+const crGravar=(tabela,linhas)=>fetch('/api/db/'+tabela,{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(linhas)});
+
+async function crCarregar(){
+  if(crCarregando)return;
+  crCarregando=true;
+  if(!crDados.ok)g('cr-corpo').innerHTML='<div class="cr-item">Carregando…</div>';
+  try{
+    let [pedidos,parcelas,movimentos]=await Promise.all([
+      crListar('pedidos_vendas','tipo=eq.off&select=*,pedidos_vendas_itens(*)'),
+      crListar('cr_parcelas','select=*'),
+      crListar('cr_movimentos','select=*'),
+    ]);
+    const {criar}=CR.sincronizar(pedidos,parcelas,movimentos);
+    if(criar.length){
+      const r=await crGravar('cr_parcelas',criar);
+      if(!r.ok&&r.status!==409)throw new Error('gerar parcelas: '+r.status);
+      parcelas=await crListar('cr_parcelas','select=*');
+    }
+    crDados={ok:true,pedidos,parcelas,movimentos,conferir:CR.sincronizar(pedidos,parcelas,movimentos).conferir,alertas:CR.alertas(pedidos,parcelas,movimentos)};
+    crRender();
+  }catch(e){
+    console.error(e);
+    crDados=crVazio();
+    g('cr-totais').innerHTML='';g('cr-total-filtro').textContent='';g('cr-lote').style.display='none';
+    g('cr-btn-conferir').textContent='Conferir';g('cr-btn-alertas').textContent='Alertas';
+    g('cr-corpo').innerHTML='<div class="cr-item">⚠️ Não foi possível carregar as contas a receber. Nada foi alterado nos valores. <button class="cr-acao" onclick="crCarregar()">Tentar de novo</button></div>';
+  }finally{crCarregando=false;}
+}
+
+function crLinhas(){
+  const hoje=crHoje();
+  return crDados.parcelas.map(parcela=>({parcela,sit:CR.situacao(parcela,crDados.movimentos,hoje)}));
+}
+
+function crRender(){
+  if(!crDados.ok)return;
+  const todas=crLinhas(),r=CR.resumo(todas);
+  g('cr-totais').innerHTML=[['Vencido',r.vencido],['Vence hoje',r.hoje],['Próximos 7 dias',r.proximos7],['Em aberto',r.aberto]]
+    .map(([t,v])=>'<div class="dash-snap-card"><div class="dash-snap-label">'+t+'</div><div class="dash-snap-value">'+crFmt(v)+'</div></div>').join('');
+  g('cr-btn-conferir').textContent='Conferir ('+crDados.conferir.length+')';
+  g('cr-btn-alertas').textContent='Alertas ('+crDados.alertas.length+')';
+  const sel=g('cr-f-cli'),atual=sel.value;
+  const nomes=[...new Set(crDados.parcelas.map(x=>x.cliente_nome))].sort((a,b)=>a.localeCompare(b,'pt-BR'));
+  sel.innerHTML='<option value="">Todos os clientes</option>'+nomes.map(n=>'<option value="'+vdEsc(n)+'">'+vdEsc(n)+'</option>').join('');
+  sel.value=nomes.includes(atual)?atual:'';
+  const sit=g('cr-f-sit').value,cli=sel.value,de=g('cr-f-de').value,ate=g('cr-f-ate').value;
+  const linhas=todas.filter(l=>(sit==='todas'||(sit==='aberto'?l.sit.saldo>0:l.sit.status===sit))&&
+      (!cli||l.parcela.cliente_nome===cli)&&(!de||l.sit.vencimento>=de)&&(!ate||l.sit.vencimento<=ate))
+    .sort((a,b)=>(a.sit.saldo>0?0:1)-(b.sit.saldo>0?0:1)||a.sit.vencimento.localeCompare(b.sit.vencimento)||a.parcela.cliente_nome.localeCompare(b.parcela.cliente_nome,'pt-BR'));
+  g('cr-total-filtro').textContent=cli?cli+' deve '+crFmt(todas.filter(l=>l.parcela.cliente_nome===cli).reduce((s,l)=>s+l.sit.saldo,0)):'';
+  // Só fica selecionado o que está visível, para a baixa em lote nunca atingir linha escondida.
+  const visiveis=new Set(linhas.filter(l=>l.sit.saldo>0).map(l=>l.parcela.id));
+  crSelecionadas=new Set([...crSelecionadas].filter(id=>visiveis.has(id)));
+  const alerta=new Set(crDados.alertas.map(a=>a.parcela_id));
+  g('cr-corpo').innerHTML=!linhas.length?'<div class="cr-item">Nenhuma parcela neste filtro.</div>':
+    '<div class="cr-tabela-wrap"><table class="cr-tabela"><thead><tr><th><input type="checkbox" aria-label="Selecionar todas" '+(visiveis.size&&crSelecionadas.size===visiveis.size?'checked':'')+' onchange="crSelecionarTodas(this.checked)"></th><th>Vencimento</th><th>Cliente</th><th>Parcela</th><th class="num">Valor</th><th class="num">Pago</th><th class="num">Saldo</th><th>Situação</th><th></th></tr></thead><tbody>'+
+    linhas.map(({parcela:x,sit:t})=>{
+      const quando=t.status==='atrasada'?' há '+(-t.dias)+(t.dias===-1?' dia':' dias'):t.status==='a_vencer'?' em '+t.dias+(t.dias===1?' dia':' dias'):'';
+      const id=vdEsc(x.id);
+      return '<tr><td>'+(t.saldo>0?'<input type="checkbox" class="cr-sel" aria-label="Selecionar parcela" '+(crSelecionadas.has(x.id)?'checked':'')+' onchange="crSelecionar(\''+id+'\',this.checked)">':'')+'</td>'+
+        '<td>'+crData(t.vencimento)+'</td><td>'+(alerta.has(x.id)?'⚠️ ':'')+vdEsc(x.cliente_nome)+'<div style="font-size:11px;color:var(--muted)">'+vdEsc(x.coordenador||'')+' · entrega '+crData(x.data_entrega)+'</div></td>'+
+        '<td>'+Number(x.num)+'/'+Number(x.qtd)+'</td><td class="num">'+crFmt(CR.cent(x.valor_original))+'</td><td class="num">'+crFmt(t.pago)+'</td><td class="num"><strong>'+crFmt(t.saldo)+'</strong></td>'+
+        '<td><span class="cr-st '+t.status+'">'+CR_STATUS[t.status]+quando+'</span>'+(t.parcial?' · parcial':'')+'</td>'+
+        '<td>'+(t.saldo>0?'<button class="cr-acao" onclick="crAbrirAcao(\''+id+'\',\'pagamento\')">Receber</button> <button class="cr-acao" onclick="crAbrirAcao(\''+id+'\',\'nova_data\')">Nova data</button> ':'')+
+        '<button class="cr-acao" onclick="crAbrirAcao(\''+id+'\',\'anotacao\')">Anotar</button> <button class="cr-acao" onclick="crAbrirHistorico(\''+id+'\')">Histórico</button></td></tr>';
+    }).join('')+'</tbody></table></div>';
+  crAtualizarLote();
+}
+
+function crSelecionar(id,marcado){if(marcado)crSelecionadas.add(id);else crSelecionadas.delete(id);crAtualizarLote();}
+function crSelecionarTodas(marcado){document.querySelectorAll('.cr-sel').forEach(c=>{if(c.checked!==marcado)c.click();});}
+function crTotalSelecionado(){return crLinhas().filter(l=>crSelecionadas.has(l.parcela.id)).reduce((s,l)=>s+l.sit.saldo,0);}
+function crAtualizarLote(){
+  g('cr-lote').style.display=crSelecionadas.size?'flex':'none';
+  g('cr-lote-info').textContent=crSelecionadas.size+' selecionada(s) · '+crFmt(crTotalSelecionado());
+}
+function crFecharModal(){const m=g('modal-cr');if(m)m.classList.remove('open');}
 
 // ── PREMIAÇÃO ──
 async function irPremiacao(){
@@ -2910,11 +3066,12 @@ function setupShell(){
   if(g('side-premiacao'))g('side-premiacao').style.display=(isDiretoria||isFabiano())?'none':'';
   if(g('side-gestao'))g('side-gestao').style.display=(isDiretoria||user==='admin')?'':'none';
   if(g('side-planilha'))g('side-planilha').style.display=isDiretoria?'':'none';
+  if(g('side-receber'))g('side-receber').style.display=user==='admin'?'':'none';
 }
 
 function updateSideNav(active){
-  const titles={gestao:'Meta, vendas e pendências',planilha:'Planilha de pedidos',dash:'Visão geral',ped:'Pedidos e positivação',cli:'Gestão de clientes',metas:'Gestão de metas',vendas:'Vendas e faturamento',premiacao:'Premiação',poteouro:'Pote de Ouro',forecast:'Forecast comercial',agenda:'Agenda semanal',log:'Log de atividades',relatorios:'Relatórios inteligentes',fabrica:'Volume e crescimento da fábrica',evocli:'Evolutivo de clientes'};
-  ['gestao','planilha','dash','ped','cli','metas','vendas','premiacao','poteouro','forecast','agenda','log','relatorios','fabrica','evocli'].forEach(id=>{const el=g('side-'+id);if(el)el.classList.toggle('active',id===active);});
+  const titles={gestao:'Meta, vendas e pendências',planilha:'Planilha de pedidos',dash:'Visão geral',ped:'Pedidos e positivação',cli:'Gestão de clientes',metas:'Gestão de metas',vendas:'Vendas e faturamento',premiacao:'Premiação',poteouro:'Pote de Ouro',forecast:'Forecast comercial',agenda:'Agenda semanal',log:'Log de atividades',relatorios:'Relatórios inteligentes',fabrica:'Volume e crescimento da fábrica',evocli:'Evolutivo de clientes',receber:'A Receber'};
+  ['gestao','planilha','dash','ped','cli','metas','vendas','premiacao','poteouro','forecast','agenda','log','relatorios','fabrica','evocli','receber'].forEach(id=>{const el=g('side-'+id);if(el)el.classList.toggle('active',id===active);});
   if(g('topbar-title'))g('topbar-title').textContent=titles[active]||'Follow-up Positivação';
   if(g('shell-mes'))g('shell-mes').value=mesAtual;
 }
@@ -2954,6 +3111,7 @@ async function setMesGlobal(value){
 }
 
 async function logout(){
+  crLimpar();
   try{await fetch('/api/auth/logout',{method:'POST',credentials:'same-origin'});}catch(e){}
   user=null;isAdmin=false;isDiretoria=false;coordAtual=null;dadosLocais={};pedidosCarregados=false;
   g('login-senha').value='';g('login-err').style.display='none';
