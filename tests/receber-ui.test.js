@@ -73,7 +73,7 @@ test('pagamentos e anotações repetidos reaproveitam o id', () => {
 });
 
 test('estorno e cancelamento respeitam o histórico', () => {
-  assert.match(corpo('crEstornar'), /CR\.podeEstornar\(/);
+  assert.match(corpo('crEstornar'), /crPodeEstornar\(/);
   assert.match(corpo('crSalvarMovimento'), /cancelamento'&&t\.pago>0/);
   assert.match(corpo('crResolverAlerta'), /\.pago>0/);
 });
@@ -82,4 +82,11 @@ test('corrigir recebimento, extrato e limpeza na saída', () => {
   assert.match(corpo('crCorrigirRecebimento'), /CR\.CORRECAO/);
   assert.match(corpo('crExtrato'), /window\.print\(\)/);
   assert.match(corpo('crLimpar'), /crCliente=''/);
+});
+
+test('conferência, estorno e alerta usam as mesmas travas do cálculo', () => {
+  assert.match(corpo('crConferir'), /CR\.receberEntrega\(/);
+  assert.match(corpo('crPodeEstornar'), /CR\.podeEstornar\([\s\S]*pedido/);
+  assert.match(corpo('crResolverAlerta'), /crIds\(/);
+  assert.match(corpo('crSalvarMovimento'), /CR\.ultimaDataDeDinheiro\(/);
 });

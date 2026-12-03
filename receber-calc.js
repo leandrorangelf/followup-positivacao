@@ -99,6 +99,11 @@
       .reduce((s, x) => s + cent(x.valor_original), 0);
   }
 
+  function primeiroFaturamento(p) {
+    const iso = (Array.isArray(p.faturamento_historico) && p.faturamento_historico[0]?.ts) || p.faturado_at;
+    return iso ? dataSP(iso) : null;
+  }
+
   // `reservado` é o que ainda está a caminho: não entra no lançamento manual.
   function remessaManual(p, dataEntrega, parcelas, movimentos, reservado = 0) {
     const lancado = lancadoCentavos(p.id, parcelas, movimentos);
@@ -106,7 +111,7 @@
     return {
       chave: `manual:${dataEntrega}:${lancado}:${anteriores}`,
       dataEntrega,
-      dataFaturamento: p.faturado_at ? dataSP(p.faturado_at) : null,
+      dataFaturamento: primeiroFaturamento(p),
       valorCentavos: Math.max(0, faturadoCentavos(p) - lancado - reservado),
     };
   }
@@ -132,6 +137,8 @@
       for (const rem of r.ok ? r.remessas : []) {
         const anteriores = parcelas.filter((x) => x.pedido_id === p.id && baseChave(x.remessa_chave) === rem.chave);
         if (!anteriores.every((x) => refeitas.has(x.id))) continue;
+        // Parcelas ativas mais o que está a caminho nunca passam do faturado (ex.: reverter e refaturar).
+        if (rem.valorCentavos > faturadoCentavos(p) - lancadoCentavos(p.id, parcelas, movimentos) - aCaminho + 1) continue;
         const versoes = new Set(anteriores.map((x) => x.remessa_chave)).size;
         caminho.push({
           pedido: p,
@@ -161,6 +168,8 @@
 
   function corrigirRecebimento(parcelasDaEntrega, movimentos) {
     const fora = canceladas(movimentos);
+    const refeitas = corrigidas(movimentos);
+    if (parcelasDaEntrega.some((x) => fora.has(x.id) && !refeitas.has(x.id))) return { ok: false, motivo: 'parcela_cancelada', parcelaIds: [] };
     const ativas = parcelasDaEntrega.filter((x) => !fora.has(x.id));
     const ids = new Set(ativas.map((x) => x.id));
     const temDinheiro = movimentosValidos(movimentos).some((m) => ids.has(m.parcela_id) && DINHEIRO.includes(m.tipo));
@@ -331,6 +340,7 @@
     const refeitas = corrigidas(movimentos);
     const validos = new Set(movimentosValidos(movimentos).map((m) => m.id));
     const eventos = [];
+    const jaCanceladas = new Set();
 
     const entregas = new Map();
     for (const x of minhas) {
@@ -360,7 +370,8 @@
       if (vale && x && !refeitas.has(x.id)) {
         if (m.tipo === 'juros') e.deb = e.valor;
         if (['pagamento', 'desconto', 'perda'].includes(m.tipo)) e.cred = e.valor;
-        if (m.tipo === 'cancelamento') {
+        if (m.tipo === 'cancelamento' && !jaCanceladas.has(x.id)) {
+          jaCanceladas.add(x.id);
           const doX = movimentosValidos(movimentos.filter((y) => y.parcela_id === x.id));
           const t = (tipo) => soma(doX.filter((y) => y.tipo === tipo), (y) => cent(y.valor));
           e.cred = cent(x.valor_original) + t('juros') - t('desconto') - t('pagamento') - t('perda');
@@ -388,9 +399,18 @@
     };
   }
 
-  function podeEstornar(mov, movimentos, parcela) {
+  const ultimaDataDeDinheiro = (parcela, movimentos) => movimentosValidos(movimentos.filter((m) => m.parcela_id === parcela.id))
+    .filter((m) => DINHEIRO.includes(m.tipo)).map((m) => m.data).sort().pop() || '';
+
+  function podeEstornar(mov, movimentos, parcela, { pedido, parcelas } = {}) {
     if (mov.tipo === 'estorno') return { ok: false, motivo: 'Estorno não se estorna' };
     if (mov.tipo === 'cancelamento' && mov.texto === CORRECAO) return { ok: false, motivo: 'Para isso, informe de novo a data em A caminho' };
+    if (mov.tipo === 'cancelamento' && pedido && !pedido.deleted_at) {
+      const reativa = !canceladas(movimentos.filter((m) => m.id !== mov.id)).has(parcela.id);
+      if (reativa && lancadoCentavos(parcela.pedido_id, parcelas, movimentos) + cent(parcela.valor_original) > faturadoCentavos(pedido) + 1) {
+        return { ok: false, motivo: 'Esse valor já foi relançado ou não está mais faturado' };
+      }
+    }
     if (mov.tipo === 'juros') {
       const resto = movimentosValidos(movimentos.filter((m) => m.parcela_id === parcela.id && m.id !== mov.id));
       const t = (tipo) => soma(resto.filter((m) => m.tipo === tipo), (m) => cent(m.valor));
@@ -411,7 +431,7 @@
     cent, dataSP, somarDias, ehDistribuidora, faturadoCentavos, remessas, diasDoPrazo, parcelar,
     movimentosValidos, canceladas, lancadoCentavos, remessaManual, sincronizar, consideravel, situacao, resumo, alertas,
     CORRECAO, corrigidas, receberEntrega, corrigirRecebimento, lerValor, distribuir, faixa, filtrar,
-    recebidoNoMes, devedores, carteira, historico, periodo, podeEstornar, movimento,
+    recebidoNoMes, devedores, carteira, historico, periodo, podeEstornar, movimento, ultimaDataDeDinheiro,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = CR;
   else raiz.CR = CR;

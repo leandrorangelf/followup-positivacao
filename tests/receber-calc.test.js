@@ -348,3 +348,46 @@ test('todo movimento sai com as mesmas chaves, para gravar em lote', () => {
   assert.deepEqual(Object.keys(a), Object.keys(b));
   assert.equal(b.parcela_id, null);
 });
+
+test('reverter, manter o alerta e refaturar não cobra o cliente duas vezes', () => {
+  const T3 = '2026-11-16T15:00:00.000Z';
+  const um = (ts) => ped({ faturamento_historico: [{ ts, itens: [{ id: 'a', qty_faturada: 0 }] }] });
+  const parcelas = receberTudo([um(T1)]).map((x) => ({ ...x, id: 'x' }));
+  const r = CR.sincronizar([um(T3)], parcelas, [mov('1', 'anotacao', { texto: 'ALERTA MANTIDO: revertido' })]);
+  assert.deepEqual(r, { caminho: [], conferir: [] });
+  const cancelada = CR.sincronizar([um(T3)], parcelas, [mov('2', 'cancelamento')]);
+  assert.deepEqual(cancelada.caminho.map((e) => e.valorCentavos), [30000]);
+});
+
+test('cancelamento repetido abate o histórico uma vez só', () => {
+  const parcelas = [parc({ cliente_nome: 'Ana' }), parc({ id: 'y', cliente_nome: 'Ana', pedido_id: 'p2' })];
+  const h = CR.historico('Ana', parcelas, [mov('1', 'cancelamento'), mov('2', 'cancelamento')]);
+  assert.equal(h[h.length - 1].saldo, 30000);
+});
+
+test('não estorna cancelamento cujo valor já foi relançado', () => {
+  const canc = mov('1', 'cancelamento', { texto: 'devolveu' });
+  const original = parc();
+  const relancada = parc({ id: 'm', remessa_chave: 'manual:a' });
+  assert.equal(CR.podeEstornar(canc, [canc], original, { pedido: ped(), parcelas: [original, relancada] }).ok, false);
+  assert.equal(CR.podeEstornar(canc, [canc], original, { pedido: ped(), parcelas: [original] }).ok, true);
+});
+
+test('não corrige o recebimento de entrega com parcela cancelada de propósito', () => {
+  const entrega = [parc(), parc({ id: 'y', num: 2 })];
+  const r = CR.corrigirRecebimento(entrega, [mov('1', 'cancelamento', { texto: 'devolveu' })]);
+  assert.deepEqual(r, { ok: false, motivo: 'parcela_cancelada', parcelaIds: [] });
+});
+
+test('cancelamento não pode ter data anterior a juros ou desconto já lançados', () => {
+  const movs = [mov('1', 'juros', { valor: 10, data: '2026-12-01' })];
+  assert.equal(CR.ultimaDataDeDinheiro(parc(), movs), '2026-12-01');
+  assert.equal(CR.ultimaDataDeDinheiro(parc(), [...movs, mov('2', 'estorno', { estorna_id: '1' })]), '');
+});
+
+test('lançamento em Conferir não aceita data antes do primeiro faturamento', () => {
+  const p = ped({ faturado_at: T2, faturamento_historico: duasEtapas, pedidos_vendas_itens: [item({ id: 'novo' })] });
+  const m = CR.remessaManual(p, '2026-10-01', [], []);
+  assert.equal(m.dataFaturamento, '2026-11-02');
+  assert.equal(CR.receberEntrega({ pedido: p, ...m }, '2026-10-01', HOJE).erro, 'antes_do_faturamento');
+});
