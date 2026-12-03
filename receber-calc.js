@@ -1,0 +1,132 @@
+// Cálculo puro das contas a receber dos pedidos OFF (sem DOM, sem rede).
+// Roda no navegador (window.CR) e no Node (testes). Dinheiro é calculado em centavos.
+(function (raiz) {
+  const cent = (v) => Math.round(Number(v || 0) * 100);
+
+  const dataSP = (iso) => new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit',
+  }).format(new Date(iso));
+
+  function somarDias(data, n) {
+    const d = new Date(`${data}T00:00:00Z`);
+    d.setUTCDate(d.getUTCDate() + Number(n || 0));
+    return d.toISOString().slice(0, 10);
+  }
+
+  const ehDistribuidora = (p) => !!p.origem && p.origem !== 'Fábrica';
+  const itensDe = (p) => p.pedidos_vendas_itens || [];
+  const precoCaixa = (i) => cent(Number(i.packs_por_caixa || 0) * Number(i.valor_pacote || 0));
+
+  // Distribuidora é entregue por definição: sem qty_faturada, vale o pedido inteiro.
+  function quantidades(p) {
+    const itens = itensDe(p);
+    const inteiro = ehDistribuidora(p) && !itens.some((i) => Number(i.qty_faturada || 0) > 0);
+    return new Map(itens.map((i) => [String(i.id), Number((inteiro ? i.qty_caixas : i.qty_faturada) || 0)]));
+  }
+
+  function faturadoCentavos(p) {
+    const qtd = quantidades(p);
+    return itensDe(p).reduce((s, i) => s + qtd.get(String(i.id)) * precoCaixa(i), 0);
+  }
+
+  // Cada registro do histórico guarda o horário de uma ação de faturamento e o estado ANTES dela.
+  function remessasDoHistorico(p, historico) {
+    const preco = new Map(itensDe(p).map((i) => [String(i.id), precoCaixa(i)]));
+    const estados = historico.map((h) => new Map((h.itens || []).map((i) => [String(i.id), Number(i.qty_faturada || 0)])));
+    estados.push(new Map(itensDe(p).map((i) => [String(i.id), Number(i.qty_faturada || 0)])));
+    if (estados.some((e) => [...e.keys()].some((id) => !preco.has(id)))) return { ok: false, motivo: 'historico_nao_bate' };
+    if ([...estados[0].values()].some((q) => q > 0)) return { ok: false, motivo: 'sem_data' };
+
+    const lista = [];
+    for (let k = 0; k < historico.length; k += 1) {
+      let valor = 0;
+      for (const [id, unitario] of preco) {
+        const delta = (estados[k + 1].get(id) || 0) - (estados[k].get(id) || 0);
+        if (delta < 0) return { ok: false, motivo: 'historico_nao_bate' };
+        valor += delta * unitario;
+      }
+      if (valor > 0) lista.push({ chave: historico[k].ts, dataEntrega: dataSP(historico[k].ts), valorCentavos: valor });
+    }
+    return { ok: true, remessas: lista };
+  }
+
+  function remessas(p) {
+    const historico = Array.isArray(p.faturamento_historico) ? p.faturamento_historico : [];
+    if (historico.length) return remessasDoHistorico(p, historico);
+    const total = faturadoCentavos(p);
+    if (total <= 0) return { ok: true, remessas: [] };
+    if (p.faturado_at) return { ok: true, remessas: [{ chave: p.faturado_at, dataEntrega: dataSP(p.faturado_at), valorCentavos: total }] };
+    return { ok: false, motivo: ehDistribuidora(p) ? 'distribuidora' : 'sem_data' };
+  }
+
+  function diasDoPrazo(p) {
+    if (p.prazo_tipo !== 'parcelado') return [0];
+    const dias = [p.parcela_1_dias, p.parcela_2_dias, p.parcela_3_dias]
+      .filter((v) => v !== null && v !== undefined && v !== '').map(Number);
+    return dias.length ? dias : [0];
+  }
+
+  function parcelar(p, remessa) {
+    const dias = diasDoPrazo(p);
+    const base = Math.floor(remessa.valorCentavos / dias.length);
+    return dias.map((d, i) => ({
+      pedido_id: p.id,
+      remessa_chave: remessa.chave,
+      num: i + 1,
+      qtd: dias.length,
+      cliente_nome: p.cliente_nome || 'Sem nome',
+      coordenador: p.coordenador || null,
+      data_entrega: remessa.dataEntrega,
+      vencimento_original: somarDias(remessa.dataEntrega, d),
+      valor_original: (i === dias.length - 1 ? remessa.valorCentavos - base * i : base) / 100,
+    })).filter((x) => x.valor_original > 0);
+  }
+
+  // Movimentos que continuam valendo (nem são estorno, nem foram estornados).
+  function movimentosValidos(movimentos) {
+    const estornados = new Set(movimentos.filter((m) => m.tipo === 'estorno').map((m) => m.estorna_id));
+    return movimentos.filter((m) => m.tipo !== 'estorno' && !estornados.has(m.id));
+  }
+
+  function canceladas(movimentos) {
+    return new Set(movimentosValidos(movimentos).filter((m) => m.tipo === 'cancelamento').map((m) => m.parcela_id));
+  }
+
+  function lancadoCentavos(pedidoId, parcelas, movimentos) {
+    const fora = canceladas(movimentos);
+    return parcelas.filter((x) => x.pedido_id === pedidoId && !fora.has(x.id))
+      .reduce((s, x) => s + cent(x.valor_original), 0);
+  }
+
+  function remessaManual(p, dataEntrega, parcelas, movimentos) {
+    const lancado = lancadoCentavos(p.id, parcelas, movimentos);
+    return { chave: `manual:${dataEntrega}:${lancado}`, dataEntrega, valorCentavos: Math.max(0, faturadoCentavos(p) - lancado) };
+  }
+
+  const chaveParcela = (x) => `${x.pedido_id}|${x.remessa_chave}|${x.num}`;
+  const temManual = (pedidoId, parcelas) => parcelas.some((x) => x.pedido_id === pedidoId && String(x.remessa_chave).startsWith('manual:'));
+  const consideravel = (p) => String(p.tipo || '').toLowerCase() === 'off' && !p.deleted_at;
+
+  function sincronizar(pedidos, parcelas, movimentos) {
+    const existentes = new Set(parcelas.map(chaveParcela));
+    const criar = [];
+    const conferir = [];
+    for (const p of pedidos.filter(consideravel)) {
+      const manual = temManual(p.id, parcelas);
+      const r = manual ? { ok: false, motivo: 'saldo_novo' } : remessas(p);
+      if (r.ok) {
+        for (const rem of r.remessas) criar.push(...parcelar(p, rem).filter((x) => !existentes.has(chaveParcela(x))));
+      } else if (faturadoCentavos(p) > lancadoCentavos(p.id, parcelas, movimentos) + 1) {
+        conferir.push({ pedido: p, motivo: r.motivo });
+      }
+    }
+    return { criar, conferir };
+  }
+
+  const CR = {
+    cent, dataSP, somarDias, ehDistribuidora, faturadoCentavos, remessas, diasDoPrazo, parcelar,
+    movimentosValidos, canceladas, lancadoCentavos, remessaManual, sincronizar, consideravel,
+  };
+  if (typeof module !== 'undefined' && module.exports) module.exports = CR;
+  else raiz.CR = CR;
+})(typeof window !== 'undefined' ? window : globalThis);
