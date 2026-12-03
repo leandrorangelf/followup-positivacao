@@ -123,9 +123,72 @@
     return { criar, conferir };
   }
 
+  const diferencaDias = (de, ate) => Math.round((Date.parse(`${ate}T00:00:00Z`) - Date.parse(`${de}T00:00:00Z`)) / 86400000);
+
+  function situacao(parcela, movimentos, hoje) {
+    const validos = movimentosValidos(movimentos.filter((m) => m.parcela_id === parcela.id));
+    const soma = (tipo) => validos.filter((m) => m.tipo === tipo).reduce((s, m) => s + cent(m.valor), 0);
+    const datas = validos.filter((m) => m.tipo === 'nova_data')
+      .sort((a, b) => String(a.created_at || '').localeCompare(String(b.created_at || '')));
+    const vencimento = datas.length ? datas[datas.length - 1].novo_vencimento : parcela.vencimento_original;
+    const pago = soma('pagamento');
+    const perda = soma('perda');
+    const cancelada = validos.some((m) => m.tipo === 'cancelamento');
+    const saldo = cancelada ? 0 : cent(parcela.valor_original) + soma('juros') - soma('desconto') - pago - perda;
+    const dias = diferencaDias(hoje, vencimento);
+    let status = dias < 0 ? 'atrasada' : dias === 0 ? 'hoje' : 'a_vencer';
+    if (saldo <= 0) status = perda > 0 ? 'perdida' : 'paga';
+    if (cancelada) status = 'cancelada';
+    return { saldo: Math.max(0, saldo), pago, vencimento, status, parcial: pago > 0 && saldo > 0, dias };
+  }
+
+  function resumo(linhas) {
+    const r = { vencido: 0, hoje: 0, proximos7: 0, aberto: 0 };
+    for (const { sit } of linhas) {
+      if (sit.saldo <= 0) continue;
+      r.aberto += sit.saldo;
+      if (sit.dias < 0) r.vencido += sit.saldo;
+      else if (sit.dias === 0) r.hoje += sit.saldo;
+      else if (sit.dias <= 7) r.proximos7 += sit.saldo;
+    }
+    return r;
+  }
+
+  // Nada é corrigido sozinho: só aponta o que deixou de bater com o pedido.
+  function alertas(pedidos, parcelas, movimentos) {
+    const porId = new Map(pedidos.map((p) => [p.id, p]));
+    const fora = canceladas(movimentos);
+    const mantidos = new Set(movimentosValidos(movimentos)
+      .filter((m) => m.tipo === 'anotacao' && String(m.texto || '').startsWith('ALERTA MANTIDO: '))
+      .map((m) => `${m.parcela_id}|${m.texto.slice('ALERTA MANTIDO: '.length)}`));
+
+    function motivoDe(x) {
+      const p = porId.get(x.pedido_id);
+      if (!p || p.deleted_at) return 'excluido';
+      const manual = String(x.remessa_chave).startsWith('manual:');
+      const r = remessas(p);
+      const faturado = faturadoCentavos(p);
+      const remessa = !manual && r.ok ? r.remessas.find((m) => m.chave === x.remessa_chave) : null;
+      if (faturado <= 0 || (!manual && r.ok && !remessa)) return 'revertido';
+      if (lancadoCentavos(p.id, parcelas, movimentos) > faturado + 1) return 'valor';
+      if (remessa) {
+        const soma = parcelas.filter((y) => y.pedido_id === p.id && y.remessa_chave === x.remessa_chave)
+          .reduce((s, y) => s + cent(y.valor_original), 0);
+        if (soma !== remessa.valorCentavos) return 'valor';
+      }
+      const dias = diasDoPrazo(p);
+      if (Number(x.qtd) !== dias.length || x.vencimento_original !== somarDias(x.data_entrega, dias[x.num - 1])) return 'prazo';
+      return null;
+    }
+
+    return parcelas.filter((x) => !fora.has(x.id))
+      .map((x) => ({ parcela_id: x.id, motivo: motivoDe(x) }))
+      .filter((a) => a.motivo && !mantidos.has(`${a.parcela_id}|${a.motivo}`));
+  }
+
   const CR = {
     cent, dataSP, somarDias, ehDistribuidora, faturadoCentavos, remessas, diasDoPrazo, parcelar,
-    movimentosValidos, canceladas, lancadoCentavos, remessaManual, sincronizar, consideravel,
+    movimentosValidos, canceladas, lancadoCentavos, remessaManual, sincronizar, consideravel, situacao, resumo, alertas,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = CR;
   else raiz.CR = CR;

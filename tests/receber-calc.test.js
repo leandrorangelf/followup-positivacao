@@ -99,3 +99,71 @@ test('remessa manual lança só o que falta, ignorando parcela cancelada', () =>
 test('pedido IN ou excluído é ignorado', () => {
   assert.deepEqual(CR.sincronizar([ped({ tipo: 'in' }), ped({ id: 'p2', deleted_at: T1 })], [], []), { criar: [], conferir: [] });
 });
+
+const HOJE = '2026-12-03';
+const parc = (over = {}) => ({ id: 'x', pedido_id: 'p1', remessa_chave: '2026-11-10T15:00:00+00:00', num: 1, qtd: 1,
+  data_entrega: '2026-11-10', vencimento_original: '2026-11-10', valor_original: 300, ...over });
+const mov = (id, tipo, over = {}) => ({ id, parcela_id: 'x', tipo, valor: 0, data: HOJE, ...over });
+
+test('pagamento parcial deixa saldo e marca parcial', () => {
+  const s = CR.situacao(parc(), [mov('1', 'pagamento', { valor: 120 })], HOJE);
+  assert.deepEqual(s, { saldo: 18000, pago: 12000, vencimento: '2026-11-10', status: 'atrasada', parcial: true, dias: -23 });
+});
+
+test('três pagamentos com centavos quitam com saldo zero', () => {
+  const movs = [33.33, 33.33, 33.34].map((v, i) => mov(String(i), 'pagamento', { valor: v }));
+  const s = CR.situacao(parc({ valor_original: 100 }), movs, HOJE);
+  assert.equal(s.saldo, 0);
+  assert.equal(s.status, 'paga');
+});
+
+test('estorno devolve o saldo', () => {
+  const s = CR.situacao(parc(), [mov('1', 'pagamento', { valor: 300 }), mov('2', 'estorno', { estorna_id: '1' })], HOJE);
+  assert.equal(s.saldo, 30000);
+  assert.equal(s.pago, 0);
+});
+
+test('nova data muda o vencimento; estornada, volta', () => {
+  const nova = mov('1', 'nova_data', { novo_vencimento: '2026-12-10' });
+  const s = CR.situacao(parc(), [nova], HOJE);
+  assert.equal(s.status, 'a_vencer');
+  assert.equal(s.dias, 7);
+  assert.equal(CR.situacao(parc(), [nova, mov('2', 'estorno', { estorna_id: '1' })], HOJE).status, 'atrasada');
+  assert.equal(CR.situacao(parc({ vencimento_original: HOJE }), [], HOJE).status, 'hoje');
+});
+
+test('juros, desconto, perda e cancelamento', () => {
+  assert.equal(CR.situacao(parc(), [mov('1', 'juros', { valor: 10 }), mov('2', 'desconto', { valor: 5 })], HOJE).saldo, 30500);
+  assert.equal(CR.situacao(parc(), [mov('1', 'perda', { valor: 300 })], HOJE).status, 'perdida');
+  const c = CR.situacao(parc(), [mov('1', 'cancelamento')], HOJE);
+  assert.deepEqual([c.status, c.saldo], ['cancelada', 0]);
+});
+
+test('resumo separa vencido, hoje, próximos 7 dias e total em aberto', () => {
+  const linhas = [-1, 0, 7, 8].map((dias) => ({ sit: { dias, saldo: 100, status: dias < 0 ? 'atrasada' : dias === 0 ? 'hoje' : 'a_vencer' } }));
+  linhas.push({ sit: { dias: -5, saldo: 0, status: 'paga' } });
+  assert.deepEqual(CR.resumo(linhas), { vencido: 100, hoje: 100, proximos7: 100, aberto: 400 });
+});
+
+test('alerta de pedido excluído ou sumido', () => {
+  assert.deepEqual(CR.alertas([ped({ deleted_at: T1 })], [parc()], []), [{ parcela_id: 'x', motivo: 'excluido' }]);
+  assert.deepEqual(CR.alertas([], [parc()], []), [{ parcela_id: 'x', motivo: 'excluido' }]);
+});
+
+test('alerta de faturamento revertido', () => {
+  const p = ped({ faturado_at: null, pedidos_vendas_itens: [item({ qty_faturada: 0 })] });
+  assert.deepEqual(CR.alertas([p], [parc()], []), [{ parcela_id: 'x', motivo: 'revertido' }]);
+});
+
+test('alerta de valor e de prazo alterados', () => {
+  assert.deepEqual(CR.alertas([ped()], [parc()], []), []);
+  assert.deepEqual(CR.alertas([ped({ pedidos_vendas_itens: [item({ valor_pacote: 3 })] })], [parc()], []), [{ parcela_id: 'x', motivo: 'valor' }]);
+  const novoPrazo = ped({ prazo_tipo: 'parcelado', parcela_1_dias: 28 });
+  assert.deepEqual(CR.alertas([novoPrazo], [parc()], []), [{ parcela_id: 'x', motivo: 'prazo' }]);
+});
+
+test('alerta mantido ou parcela cancelada não reaparece', () => {
+  const p = ped({ deleted_at: T1 });
+  assert.deepEqual(CR.alertas([p], [parc()], [mov('1', 'anotacao', { texto: 'ALERTA MANTIDO: excluido' })]), []);
+  assert.deepEqual(CR.alertas([p], [parc()], [mov('1', 'cancelamento')]), []);
+});
