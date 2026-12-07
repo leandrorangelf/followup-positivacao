@@ -767,6 +767,33 @@ button.cr-tot{cursor:pointer}button.cr-tot:hover,button.cr-tot.on{border-bottom-
 .cr-vazio{padding:24px 14px;color:#667089}
 .cr-item{border-bottom:1px solid var(--line);padding:12px 0;font-size:13px}.cr-item .cr-barra{margin:8px 0 0}
 @media(max-width:700px){.cr-topo,.cr-main{padding-left:14px;padding-right:14px}.cr-tot{flex-basis:42%;margin-right:12px}.cr-tot b{font-size:19px}}
+/* Tema claro e limpo (2026-12) */
+:root{--bg:#f7f7f5;--canvas:#f7f7f5;--soft:#f1f1ee;--border:#e8e8e4;--line:#e8e8e4;--text:#1f2430;--ink:#1f2430;--muted:#6b7280;--purple:#3b3fd8;--purple-2:#5b5fe6;--purple-soft:#eef0ff;--focus-ring:0 0 0 3px rgba(59,63,216,.16);--shadow-sm:none;--r-md:10px}
+.side-nav{background:#fff;color:#1f2430;border-right:1px solid var(--line)}
+.side-brand{border-bottom:1px solid var(--line);font-weight:650}
+.side-brand-logo{border-color:var(--line)}
+.side-nav-label{color:#9ca3af}
+.side-link,.side-sub-link{color:#6b7280}
+.side-link:hover,.side-sub-link:hover{color:#1f2430;background:#f4f4f1;transform:none}
+.side-icon,.side-icon-sm{color:#9ca3af}
+.side-link:hover .side-icon,.side-sub-link:hover .side-icon-sm{color:#1f2430}
+.side-link.active{color:#3b3fd8;background:#eef0ff;border-left-color:#3b3fd8}
+.side-link.active .side-icon,.side-sub-link.active .side-icon-sm{color:#3b3fd8}
+.side-sub{border-left-color:var(--line)}
+.side-sub-link.active{color:#3b3fd8;background:#eef0ff}
+.side-link-exit,.side-user{border-top-color:var(--line)}
+.side-link-exit:hover{background:#fef2f2;color:#b91c1c}.side-link-exit:hover .side-icon{color:#b91c1c}
+.side-user-role{color:#6b7280}
+.side-avatar{background:#eef0ff;color:#3b3fd8}
+.topbar{box-shadow:none}
+.cr-topo{background:#fff;color:#1f2430;border-bottom:1px solid var(--line)}
+.cr-sub,.cr-tot span,.cr-tot small{color:#6b7280}
+.cr-totais{border-top-color:var(--line)}
+button.cr-tot:hover,button.cr-tot.on{border-bottom-color:#3b3fd8}
+.cr-tot.v b{color:#b91c1c}.cr-tot.h b{color:#b45309}
+.cr-acao.pri{background:#3b3fd8;border-color:#3b3fd8}
+.cr-visoes button.on{border-bottom-color:#3b3fd8}
+.cr-link{color:#3b3fd8}
 @media print{
   body.cr-imprimindo .side-nav,body.cr-imprimindo .topbar,body.cr-imprimindo .bottom-nav,body.cr-imprimindo .modal-bg,body.cr-imprimindo .toast,body.cr-imprimindo .mobile-overlay,body.cr-imprimindo .cr-nao-imprime{display:none!important}
   body.cr-imprimindo #s-receber{margin:0!important;padding:0!important;min-height:0}
