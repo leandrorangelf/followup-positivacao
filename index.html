@@ -195,7 +195,8 @@ body{font-variant-numeric:tabular-nums;font-family:-apple-system,BlinkMacSystemF
 body{background:var(--canvas);color:var(--ink)}
 .app-shell{display:none}
 .app-shell.visible{display:block}
-.side-nav{position:fixed;inset:0 auto 0 0;width:264px;background:var(--navy);color:#fff;z-index:70;display:flex;flex-direction:column;border-right:1px solid rgba(255,255,255,.06)}
+.side-nav{position:fixed;inset:0 auto 0 0;width:264px;background:var(--navy);color:#fff;z-index:70;display:flex;flex-direction:column;border-right:1px solid rgba(255,255,255,.06);overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain}
+.side-nav>*{flex-shrink:0}
 .side-brand{height:74px;display:flex;align-items:center;padding:0 24px;border-bottom:1px solid rgba(255,255,255,.08);font-size:17px;font-weight:750;letter-spacing:-.02em}
 .side-brand-logo{width:40px;height:40px;object-fit:contain;border:1px solid rgba(255,255,255,.14);border-radius:var(--r-sm);margin-right:11px;background:#fff;padding:5px}
 .side-nav-label{padding:28px 24px 10px;font-size:11px;font-weight:800;letter-spacing:.12em;color:#9aa5bd}
