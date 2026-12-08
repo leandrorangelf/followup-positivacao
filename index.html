@@ -891,6 +891,24 @@ body,#app-shell,.main,.content{background:#c5d1e4}
 #s-dash .dash-kpi-label{grid-column:1/-1}
 #s-dash .dash-kpi-sub{margin:0;text-align:right;font-size:12.5px;font-weight:600;padding-bottom:3px}
 #s-dash .attention-row strong{text-transform:none;letter-spacing:0;font-weight:600;font-size:13.5px}
+/* A1g: acabamento tech. Cantos arredondados, contorno com brilho interno, sombras em camadas, graficos com forma */
+:root{--r-sm:8px;--r-md:12px;--r-lg:16px;--r-pill:999px}
+#s-dash .dash-snapshot,#s-dash .dash-kpis,#s-dash .panel,.client-card,.prem-card,.cr-bloco,.cr-ficha{border-radius:16px;border:1px solid #a9b9d3;box-shadow:inset 0 1px 0 #fff,0 1px 2px rgba(10,26,51,.14),0 6px 14px -4px rgba(10,26,51,.18),0 22px 40px -18px rgba(10,26,51,.34)}
+#s-dash .dash-hero{border-radius:16px;box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 0 0 1px rgba(120,160,255,.18),0 2px 4px rgba(10,26,51,.3),0 24px 44px -14px rgba(10,26,51,.65)}
+#s-dash .dash-hero-progress{height:10px;border-radius:999px;overflow:hidden;box-shadow:inset 0 1px 2px rgba(0,0,0,.45)}
+#s-dash .dash-hero-progress span{border-radius:999px;box-shadow:0 0 12px rgba(91,140,255,.7)}
+#s-dash .dash-snap-card+.dash-snap-card,#s-dash .dash-kpi+.dash-kpi{border-left:1px solid #d3deee!important}
+#s-dash .trend-bar{border-radius:10px 10px 4px 4px;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 0 0 1px rgba(10,26,51,.25),0 6px 12px -4px rgba(36,87,214,.55)}
+#s-dash .trend-bar:hover{box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 8px 16px -4px rgba(36,87,214,.75)}
+#s-dash .panel-title-row{border-bottom:1px solid #d3deee}
+#s-dash .attention-row{border-radius:10px;padding:12px 12px;border-bottom:0;transition:background .15s}
+#s-dash .attention-row:hover{background:#eef3fb}
+#s-dash .attention-row+.attention-row{box-shadow:0 -1px 0 #e3eaf5}
+.dash-chip,.topbar-period,.sino-btn,.topbar select{border-radius:10px;border:1px solid #a9b9d3;box-shadow:inset 0 1px 0 #fff,0 1px 2px rgba(10,26,51,.12),0 4px 8px -3px rgba(10,26,51,.16)}
+.side-link{border-radius:10px}
+.side-link.active{background:linear-gradient(#1d3d70,#17335f);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 0 0 1px rgba(120,160,255,.22),0 4px 10px -4px rgba(0,0,0,.5)}
+.btn,button.btn,.cr-acao{border-radius:10px}
+.data-table{border-radius:12px}
 @media print{
   body.cr-imprimindo .side-nav,body.cr-imprimindo .topbar,body.cr-imprimindo .bottom-nav,body.cr-imprimindo .modal-bg,body.cr-imprimindo .toast,body.cr-imprimindo .mobile-overlay,body.cr-imprimindo .cr-nao-imprime{display:none!important}
   body.cr-imprimindo #s-receber{margin:0!important;padding:0!important;min-height:0}
