@@ -868,6 +868,18 @@ html{scrollbar-color:#9fb2d0 #dde5f0}
 .data-table th{border-bottom:1px solid var(--line)}
 .data-table td{border-bottom:1px solid #edf1f7}
 .side-link.active{box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
+/* A1e: profundidade. Fundo mais escuro, sombras reais, card principal azul-marinho solido (unico ponto de forca) */
+:root{--canvas:#c5d1e4;--bg:#c5d1e4;--line:#b4c3da;--border:#b4c3da;--muted:#41526e}
+body,#app-shell,.main,.content{background:#c5d1e4}
+.dash-snapshot,.dash-kpis,.panel,#s-dash .panel,.client-card,.prem-card,.cr-bloco,.cr-ficha{background:#fff;border:1px solid #aebdd6;border-radius:10px;box-shadow:0 1px 2px rgba(10,26,51,.12),0 10px 24px -8px rgba(10,26,51,.28)}
+#s-dash .dash-hero{background:#0a1a33;color:#fff;border:0;border-radius:10px;padding:24px 26px;box-shadow:0 2px 4px rgba(10,26,51,.25),0 18px 36px -12px rgba(10,26,51,.55)}
+#s-dash .dash-hero-label,#s-dash .dash-hero-main small{color:#9fb6dc}
+#s-dash .dash-hero-main{color:#fff;font-size:56px;font-weight:700}
+#s-dash .dash-hero-sub{color:#c3d1ea}
+#s-dash .dash-hero-progress{background:#27406b}
+#s-dash .dash-hero-progress span{background:#5b8cff}
+#s-dash .dash-hero-foot,#s-dash .dash-hero-foot strong{color:#fff}
+#s-dash .trend-bar{background:#2457d6!important}
 @media print{
   body.cr-imprimindo .side-nav,body.cr-imprimindo .topbar,body.cr-imprimindo .bottom-nav,body.cr-imprimindo .modal-bg,body.cr-imprimindo .toast,body.cr-imprimindo .mobile-overlay,body.cr-imprimindo .cr-nao-imprime{display:none!important}
   body.cr-imprimindo #s-receber{margin:0!important;padding:0!important;min-height:0}
