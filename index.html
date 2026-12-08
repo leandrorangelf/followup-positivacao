@@ -809,6 +809,29 @@ button.cr-tot:hover,button.cr-tot.on{border-bottom-color:#3b3fd8}
 .trend-bar{background:#3b3fd8;border-radius:4px 4px 0 0}
 .mini-progress span{background:#3b3fd8}
 .dash-snap-card,.dash-kpi{min-height:0}
+/* Linear/Notion: neutro, bordas finas, fonte Inter */
+:root{--canvas:#fbfbfa;--bg:#fbfbfa;--line:#ececea;--border:#ececea;--text:#2b2b2a;--ink:#2b2b2a;--muted:#787774;--r-sm:6px;--r-md:8px;--green:#1a7f4b;--red:#c4372f;--amber:#a4630a}
+body,button,input,select,textarea,.side-link,.side-sub-link,.cr-campo,.cr-acao{font-family:'Inter',-apple-system,'Segoe UI',sans-serif}
+body{font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+.side-link{padding:8px 14px;font-weight:500;font-size:13.5px;border-left:0;border-radius:6px;margin:1px 10px;width:auto}
+.side-link span{font-weight:500}
+.side-link.active{background:#f1f1ef;color:#2b2b2a;border-left:0}
+.side-link.active .side-icon,.side-sub-link.active .side-icon-sm{color:#2b2b2a}
+.side-sub-link.active{background:#f1f1ef;color:#2b2b2a}
+.side-nav-label{font-weight:600;letter-spacing:.04em;font-size:11px}
+.topbar-title{font-size:15px;font-weight:600}
+.dash-hero{background:#fff;color:#2b2b2a;border:1px solid var(--line);border-radius:8px}
+.dash-hero-label{color:#787774}
+.dash-hero-main small,.dash-hero-sub{color:#787774}
+.dash-hero-foot,.dash-hero-foot strong{color:#2b2b2a}
+.dash-hero-progress{background:#efefed}
+.dash-hero-progress span{background:#3b3fd8}
+.dash-hero-main,.dash-kpi-value,.dash-snap-value{font-size:28px;font-weight:600;letter-spacing:-.02em}
+.dash-hero-main{font-size:40px}
+.dash-kpi,.dash-snap-card{padding:16px 18px;border-radius:8px}
+.dash-chip{border-radius:6px;font-size:12px;padding:6px 10px}
+.trend-bar{background:#c7c9f5}
+.trend-bar:hover{background:#3b3fd8}
 @media print{
   body.cr-imprimindo .side-nav,body.cr-imprimindo .topbar,body.cr-imprimindo .bottom-nav,body.cr-imprimindo .modal-bg,body.cr-imprimindo .toast,body.cr-imprimindo .mobile-overlay,body.cr-imprimindo .cr-nao-imprime{display:none!important}
   body.cr-imprimindo #s-receber{margin:0!important;padding:0!important;min-height:0}
