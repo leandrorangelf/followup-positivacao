@@ -909,6 +909,19 @@ body,#app-shell,.main,.content{background:#c5d1e4}
 .side-link.active{background:linear-gradient(#1d3d70,#17335f);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 0 0 1px rgba(120,160,255,.22),0 4px 10px -4px rgba(0,0,0,.5)}
 .btn,button.btn,.cr-acao{border-radius:10px}
 .data-table{border-radius:12px}
+/* A1j: mesmo conceito (cantos 16px, contorno, brilho interno, sombras em camadas) em todas as telas */
+.panel,.chart-box,.coord-card,.forecast-card,.gestao-hero,.ps-card,.vd-ficha-card,.vd-form-card,.vd-kanban-col,.metric-card,.vd-metric,.goals-table,.gestao-table,.reg-fat-filters,.orig-modal,.modal{background:#fff;border:1px solid #a9b9d3;border-radius:16px;box-shadow:inset 0 1px 0 #fff,0 1px 2px rgba(10,26,51,.14),0 6px 14px -4px rgba(10,26,51,.18),0 22px 40px -18px rgba(10,26,51,.34)}
+.vd-card-ped,.pending-item,.gestao-pend-row,.reg-fat-row,.cli-item,.forecast-sku-line,.vd-sku-line,.vd-attach-link{border-radius:12px;border:1px solid #b4c3da;box-shadow:inset 0 1px 0 #fff,0 1px 2px rgba(10,26,51,.1),0 4px 10px -4px rgba(10,26,51,.14)}
+.vd-card-ped:hover,.pending-item:hover,.cli-item:hover,.client-card:hover{box-shadow:inset 0 1px 0 #fff,0 2px 4px rgba(10,26,51,.14),0 10px 22px -6px rgba(10,26,51,.26);transition:box-shadow .15s}
+input,select,textarea,.vd-field input,.vd-field select,.vd-field textarea,.cli-add-input,.cr-campo{border-radius:10px;border:1px solid #a9b9d3;box-shadow:inset 0 1px 2px rgba(10,26,51,.08)}
+input:focus,select:focus,textarea:focus{outline:0;border-color:#2457d6;box-shadow:0 0 0 3px rgba(36,87,214,.22)}
+.primary-btn,.vd-btn,.btn-primary{border-radius:10px;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 4px 10px -3px rgba(36,87,214,.5)}
+.secondary-btn,.vd-btn-out,.orig-btn,.fab-secondary,.forecast-action,.admin-tab,.cli-coord-tab{border-radius:10px;border:1px solid #a9b9d3;box-shadow:inset 0 1px 0 #fff,0 1px 2px rgba(10,26,51,.12)}
+.data-table th,.gestao-table th,.goals-table th,.vd-tbl-group-head{text-transform:none;letter-spacing:0;font-size:12.5px;font-weight:600;color:#41526e}
+.data-table tbody tr,.gestao-table tbody tr,.goals-table tbody tr{transition:background .15s}
+.data-table tbody tr:hover,.gestao-table tbody tr:hover,.goals-table tbody tr:hover{background:#eef3fb}
+.data-table td,.gestao-table td,.goals-table td{font-variant-numeric:tabular-nums}
+.topbar{box-shadow:0 1px 0 #b4c3da,0 8px 18px -10px rgba(10,26,51,.25)}
 /* A1i: alinhamento. Rotulo com altura fixa, numeros na mesma linha em todas as celulas, unidade na linha de base */
 #s-dash .dash-snap-card{justify-content:flex-start;gap:0}
 #s-dash .dash-snap-label{min-height:34px;display:flex;align-items:flex-start}
