@@ -909,6 +909,16 @@ body,#app-shell,.main,.content{background:#c5d1e4}
 .side-link.active{background:linear-gradient(#1d3d70,#17335f);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 0 0 1px rgba(120,160,255,.22),0 4px 10px -4px rgba(0,0,0,.5)}
 .btn,button.btn,.cr-acao{border-radius:10px}
 .data-table{border-radius:12px}
+/* A1i: alinhamento. Rotulo com altura fixa, numeros na mesma linha em todas as celulas, unidade na linha de base */
+#s-dash .dash-snap-card{justify-content:flex-start;gap:0}
+#s-dash .dash-snap-label{min-height:34px;display:flex;align-items:flex-start}
+#s-dash .dash-snap-value,#s-dash .dash-kpi-value{display:flex;align-items:baseline;gap:4px}
+#s-dash .dash-snap-value small,#s-dash .dash-kpi-value small{margin:0}
+#s-dash .dash-snap-note{margin-top:auto;min-height:44px;display:flex;align-items:flex-end;border-top:0;padding-top:0}
+#s-dash .dash-snap-value{margin-bottom:14px}
+#s-dash .dash-kpi{align-items:center}
+#s-dash .dash-kpi-label{min-height:0}
+#s-dash .dash-kpi-sub{align-self:center;padding-bottom:0}
 /* A1h: grafico de evolucao e apuracao por responsavel */
 #s-dash .trend-bars{height:270px;padding:26px 14px 0;gap:14px;border:1px solid #d3deee;border-radius:12px;background:repeating-linear-gradient(to top,transparent 0,transparent 53px,#e6edf8 54px),#f7f9fd;box-shadow:inset 0 1px 3px rgba(10,26,51,.08)}
 #s-dash .trend-col{gap:4px}
