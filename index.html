@@ -838,6 +838,23 @@ button.cr-tot:hover,button.cr-tot.on{border-bottom-color:#8fa9de}
 .dash-hero-label,.dash-hero-main small,.dash-hero-sub{color:#33445f}
 .dash-hero-main,.dash-hero-foot,.dash-hero-foot strong{color:#0a1a33}
 .dash-hero-progress{background:#b9c8de}
+/* A1c: regras #s-dash antigas (degrades, hero escuro) ficavam por cima; acabamento final */
+#s-dash .dash-kpi:before{display:none}
+#s-dash .dash-hero{background:#fff;border:1px solid var(--line);border-radius:4px;padding:18px 20px;color:#0a1a33}
+#s-dash .dash-hero-progress{background:#dbe4f2;height:4px}
+#s-dash .dash-hero-progress span,#s-dash .mini-progress span{background:#2457d6}
+#s-dash .trend-bar{background:#8fa9de!important}
+#s-dash .trend-bar:hover{background:#2457d6!important}
+#s-dash .panel{border:0;border-top:1px solid var(--line);border-radius:0;box-shadow:none}
+#s-dash .panel-title{font-size:15px;font-weight:600}
+#s-dash .trend-value{font-weight:600}#s-dash .trend-label{font-weight:500}
+#s-dash h1,#s-dash .dash-title{font-weight:600;font-size:26px;letter-spacing:-.02em}
+.attention-row strong{font-weight:500;text-transform:none;letter-spacing:0}
+.attention-count{font-weight:500}
+.attention-row:hover,.data-table tbody tr:hover{background:#eaeff7}
+::selection{background:#bfd0f5;color:#0a1a33}
+html{scrollbar-color:#9fb2d0 #dde5f0}
+.side-link,.side-sub-link,.topbar select,.sino-btn,.cr-acao{transition:background-color .15s,border-color .15s,color .15s}
 @media print{
   body.cr-imprimindo .side-nav,body.cr-imprimindo .topbar,body.cr-imprimindo .bottom-nav,body.cr-imprimindo .modal-bg,body.cr-imprimindo .toast,body.cr-imprimindo .mobile-overlay,body.cr-imprimindo .cr-nao-imprime{display:none!important}
   body.cr-imprimindo #s-receber{margin:0!important;padding:0!important;min-height:0}
