@@ -909,6 +909,26 @@ body,#app-shell,.main,.content{background:#c5d1e4}
 .side-link.active{background:linear-gradient(#1d3d70,#17335f);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 0 0 1px rgba(120,160,255,.22),0 4px 10px -4px rgba(0,0,0,.5)}
 .btn,button.btn,.cr-acao{border-radius:10px}
 .data-table{border-radius:12px}
+/* A1h: grafico de evolucao e apuracao por responsavel */
+#s-dash .trend-bars{height:270px;padding:26px 14px 0;gap:14px;border:1px solid #d3deee;border-radius:12px;background:repeating-linear-gradient(to top,transparent 0,transparent 53px,#e6edf8 54px),#f7f9fd;box-shadow:inset 0 1px 3px rgba(10,26,51,.08)}
+#s-dash .trend-col{gap:4px}
+#s-dash .trend-volume{font-size:11.5px;font-weight:700;color:#0a1a33}
+#s-dash .trend-value{font-size:11px;font-weight:600;color:#5a6b85;margin-bottom:4px}
+#s-dash .trend-bar{width:min(46px,68%);background:#9db6e6!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 4px 8px -3px rgba(36,87,214,.35)}
+#s-dash .trend-bar.atual{background:#2457d6!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 8px 16px -4px rgba(36,87,214,.7)}
+#s-dash .trend-label{font-size:12px;font-weight:600;color:#41526e;height:26px;line-height:26px}
+#s-dash .trend-meta-line{border-top:2px dashed #c9791a}
+#s-dash .trend-meta-line span{background:#f7f9fd;color:#a8620a;font-weight:700;padding:0 6px;border-radius:6px}
+.apur-row{border-top:1px solid #dbe3f0}.apur-row:first-of-type{border-top:0}
+.apur-row summary{display:grid;grid-template-columns:minmax(120px,1fr) 70px minmax(120px,2fr) 90px;align-items:center;gap:16px;padding:13px 10px;cursor:pointer;list-style:none;border-radius:10px;transition:background .15s}
+.apur-row summary::-webkit-details-marker{display:none}
+.apur-row summary:hover,.apur-row[open] summary{background:#eef3fb}
+.apur-br{font-weight:600;color:#0a1a33}
+.apur-uf{font-size:12px;font-weight:700;color:#2457d6;background:#e3ebfb;border-radius:999px;padding:3px 0;text-align:center}
+.apur-bar{height:8px;border-radius:999px;background:#e3eaf5;box-shadow:inset 0 1px 2px rgba(10,26,51,.15);overflow:hidden}
+.apur-bar i{display:block;height:100%;border-radius:999px;background:#2457d6}
+.apur-cx{text-align:right;font-weight:700;font-size:15px;font-variant-numeric:tabular-nums;color:#0a1a33}.apur-cx small{font-size:11px;color:#5a6b85;font-weight:600}
+.apur-row .table-scroll{margin:4px 10px 14px;padding:6px 12px;background:#f7f9fd;border:1px solid #dbe3f0;border-radius:12px}
 @media print{
   body.cr-imprimindo .side-nav,body.cr-imprimindo .topbar,body.cr-imprimindo .bottom-nav,body.cr-imprimindo .modal-bg,body.cr-imprimindo .toast,body.cr-imprimindo .mobile-overlay,body.cr-imprimindo .cr-nao-imprime{display:none!important}
   body.cr-imprimindo #s-receber{margin:0!important;padding:0!important;min-height:0}
