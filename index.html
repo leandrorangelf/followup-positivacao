@@ -767,109 +767,60 @@ button.cr-tot{cursor:pointer}button.cr-tot:hover,button.cr-tot.on{border-bottom-
 .cr-vazio{padding:24px 14px;color:#667089}
 .cr-item{border-bottom:1px solid var(--line);padding:12px 0;font-size:13px}.cr-item .cr-barra{margin:8px 0 0}
 @media(max-width:700px){.cr-topo,.cr-main{padding-left:14px;padding-right:14px}.cr-tot{flex-basis:42%;margin-right:12px}.cr-tot b{font-size:19px}}
-/* Tema claro e limpo (2026-12) */
-:root{--bg:#f7f7f5;--canvas:#f7f7f5;--soft:#f1f1ee;--border:#e8e8e4;--line:#e8e8e4;--text:#1f2430;--ink:#1f2430;--muted:#6b7280;--purple:#3b3fd8;--purple-2:#5b5fe6;--purple-soft:#eef0ff;--focus-ring:0 0 0 3px rgba(59,63,216,.16);--shadow-sm:none;--r-md:10px}
-.side-nav{background:#fff;color:#1f2430;border-right:1px solid var(--line)}
-.side-brand{border-bottom:1px solid var(--line);font-weight:650}
-.side-brand-logo{border-color:var(--line)}
-.side-nav-label{color:#9ca3af}
-.side-link,.side-sub-link{color:#6b7280}
-.side-link:hover,.side-sub-link:hover{color:#1f2430;background:#f4f4f1;transform:none}
-.side-icon,.side-icon-sm{color:#9ca3af}
-.side-link:hover .side-icon,.side-sub-link:hover .side-icon-sm{color:#1f2430}
-.side-link.active{color:#3b3fd8;background:#eef0ff;border-left-color:#3b3fd8}
-.side-link.active .side-icon,.side-sub-link.active .side-icon-sm{color:#3b3fd8}
-.side-sub{border-left-color:var(--line)}
-.side-sub-link.active{color:#3b3fd8;background:#eef0ff}
-.side-link-exit,.side-user{border-top-color:var(--line)}
-.side-link-exit:hover{background:#fef2f2;color:#b91c1c}.side-link-exit:hover .side-icon{color:#b91c1c}
-.side-user-role{color:#6b7280}
-.side-avatar{background:#eef0ff;color:#3b3fd8}
-.topbar{box-shadow:none}
-.cr-topo{background:#fff;color:#1f2430;border-bottom:1px solid var(--line)}
-.cr-sub,.cr-tot span,.cr-tot small{color:#6b7280}
-.cr-totais{border-top-color:var(--line)}
-button.cr-tot:hover,button.cr-tot.on{border-bottom-color:#3b3fd8}
-.cr-tot.v b{color:#b91c1c}.cr-tot.h b{color:#b45309}
-.cr-acao.pri{background:#3b3fd8;border-color:#3b3fd8}
-.cr-visoes button.on{border-bottom-color:#3b3fd8}
-.cr-link{color:#3b3fd8}
-.side-nav{scrollbar-width:thin;scrollbar-color:#d6d6d0 transparent}
-.topbar-title{font-weight:650;font-size:19px}
-.topbar-period,.topbar select,.sino-btn{background:#fff;border-color:var(--line)}
-.cr-bloco,.cr-ficha,.dash-kpis,.dash-kpi{border-color:var(--line);box-shadow:none}
-.dash-hero-label,.dash-kpi-label,.dash-snap-label{text-transform:none;letter-spacing:0;font-weight:600;font-size:12.5px}
-.dash-hero-main,.dash-kpi-value,.dash-snap-value{font-weight:650;letter-spacing:-.02em}
-.dash-hero-foot,.dash-hero-foot strong{font-weight:600}
-.dash-chip{font-weight:600}
-.dash-kpi:before{display:none}
-.dash-hero{background:#1f2430;border-color:#1f2430}
-.dash-hero-progress span{background:#8c93ff}
-.trend-bars{background:#fff}
-.trend-bar{background:#3b3fd8;border-radius:4px 4px 0 0}
-.mini-progress span{background:#3b3fd8}
-.dash-snap-card,.dash-kpi{min-height:0}
-/* Linear/Notion: neutro, bordas finas, fonte Inter */
-:root{--canvas:#fbfbfa;--bg:#fbfbfa;--line:#ececea;--border:#ececea;--text:#2b2b2a;--ink:#2b2b2a;--muted:#787774;--r-sm:6px;--r-md:8px;--green:#1a7f4b;--red:#c4372f;--amber:#a4630a}
-body,button,input,select,textarea,.side-link,.side-sub-link,.cr-campo,.cr-acao{font-family:'Inter',-apple-system,'Segoe UI',sans-serif}
-body{font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
-.side-link{padding:8px 14px;font-weight:500;font-size:13.5px;border-left:0;border-radius:6px;margin:1px 10px;width:auto}
+/* Tema A1: azul-marinho, cantos retos, sem degrades, brilhos ou sombras decorativas */
+:root{--canvas:#dde5f0;--bg:#dde5f0;--soft:#eaeff7;--line:#c6d3e5;--border:#c6d3e5;--text:#0e1b30;--ink:#0e1b30;--muted:#5a6b85;--navy:#0a1a33;--navy-2:#17335f;--purple:#2457d6;--purple-2:#3a68dc;--purple-soft:#e3ebfb;--accent:#2457d6;--green:#17794a;--red:#c13b32;--amber:#a8620a;--gray-bg:#eaeff7;--r-sm:4px;--r-md:4px;--r-lg:6px;--r-pill:6px;--shadow-sm:none;--shadow-lg:0 8px 24px rgba(10,26,51,.18);--focus-ring:0 0 0 3px rgba(36,87,214,.22)}
+body,button,input,select,textarea{font-family:'Segoe UI',-apple-system,BlinkMacSystemFont,Roboto,sans-serif}
+body{background:var(--canvas);color:var(--ink);font-size:14px;line-height:1.45}
+.side-nav{background:#0a1a33;color:#9fb2d0;border-right:0;scrollbar-width:thin;scrollbar-color:#17335f transparent}
+.side-brand{border-bottom:1px solid rgba(255,255,255,.08);color:#fff;font-weight:600}
+.side-brand-logo{border:0;border-radius:4px}
+.side-nav-label{color:#6f84a8;font-size:11px;font-weight:600;letter-spacing:.04em}
+.side-link,.side-sub-link{color:#9fb2d0;font-weight:500}
+.side-link{padding:9px 14px;margin:1px 8px;width:auto;border-left:0;border-radius:6px;font-size:13.5px}
 .side-link span{font-weight:500}
-.side-link.active{background:#f1f1ef;color:#2b2b2a;border-left:0}
-.side-link.active .side-icon,.side-sub-link.active .side-icon-sm{color:#2b2b2a}
-.side-sub-link.active{background:#f1f1ef;color:#2b2b2a}
-.side-nav-label{font-weight:600;letter-spacing:.04em;font-size:11px}
-.topbar-title{font-size:15px;font-weight:600}
-.dash-hero{background:#fff;color:#2b2b2a;border:1px solid var(--line);border-radius:8px}
-.dash-hero-label{color:#787774}
-.dash-hero-main small,.dash-hero-sub{color:#787774}
-.dash-hero-foot,.dash-hero-foot strong{color:#2b2b2a}
-.dash-hero-progress{background:#efefed}
-.dash-hero-progress span{background:#3b3fd8}
-.dash-hero-main,.dash-kpi-value,.dash-snap-value{font-size:28px;font-weight:600;letter-spacing:-.02em}
-.dash-hero-main{font-size:40px}
-.dash-kpi,.dash-snap-card{padding:16px 18px;border-radius:8px}
-.dash-chip{border-radius:6px;font-size:12px;padding:6px 10px}
-.trend-bar{background:#c7c9f5}
-.trend-bar:hover{background:#3b3fd8}
-/* Tema v3: menu escuro, conteudo cinza-azulado, cards brancos */
-:root{--canvas:#e9ecf2;--bg:#e9ecf2;--soft:#f2f4f8;--line:#d9dee8;--border:#d9dee8;--text:#161a23;--ink:#161a23;--muted:#5d6577;--gray-bg:#eef0f5}
-body{background:var(--canvas);color:var(--ink)}
-.side-nav{background:#12151c;color:#e6e9f0;border-right:0}
-.side-brand{border-bottom:1px solid rgba(255,255,255,.08);color:#fff}
-.side-brand-logo{border-color:rgba(255,255,255,.14)}
-.side-nav-label{color:#6f7890}
-.side-link,.side-sub-link{color:#a3abbd}
-.side-link:hover,.side-sub-link:hover{color:#fff;background:rgba(255,255,255,.07)}
-.side-icon,.side-icon-sm{color:#7d869b}
+.side-link:hover,.side-sub-link:hover{color:#fff;background:rgba(255,255,255,.06);transform:none}
+.side-icon,.side-icon-sm{color:#7d93b8}
 .side-link:hover .side-icon,.side-sub-link:hover .side-icon-sm{color:#fff}
-.side-link.active{background:rgba(99,102,241,.22);color:#fff;border-left:0}
-.side-link.active .side-icon,.side-sub-link.active .side-icon-sm{color:#a5a8ff}
+.side-link.active,.side-sub-link.active{background:#17335f;color:#fff;border-left:0}
+.side-link.active .side-icon,.side-sub-link.active .side-icon-sm{color:#fff}
 .side-sub{border-left-color:rgba(255,255,255,.12)}
-.side-sub-link.active{background:rgba(99,102,241,.22);color:#fff}
 .side-link-exit,.side-user{border-top-color:rgba(255,255,255,.08)}
-.side-link-exit:hover{background:rgba(225,84,84,.14);color:#f3a5a5}.side-link-exit:hover .side-icon{color:#f3a5a5}
-.side-user-name{color:#fff}.side-user-role{color:#8c95ab}
-.side-avatar{background:#3b3fd8;color:#fff}
-.side-nav{scrollbar-color:#2a2f3b transparent}
-.topbar{background:#fff;border-bottom:1px solid var(--line)}
-.topbar-title{font-weight:650;font-size:17px}
-.dash-hero{background:#161a23;color:#fff;border:0}
-.dash-hero-label{color:#9aa3b5}
-.dash-hero-main,.dash-hero-foot,.dash-hero-foot strong{color:#fff}
-.dash-hero-main small,.dash-hero-sub{color:#aab2c3}
-.dash-hero-progress{background:rgba(255,255,255,.14)}
-.dash-hero-progress span{background:#8c93ff}
-.dash-kpi,.dash-snap-card,.dash-kpis,.cr-bloco,.cr-ficha,.client-card,.prem-card{background:#fff;border:1px solid var(--line);box-shadow:0 1px 2px rgba(16,24,40,.05)}
+.side-link-exit:hover{background:rgba(193,59,50,.18);color:#ffb4ae}.side-link-exit:hover .side-icon{color:#ffb4ae}
+.side-user-name{color:#fff}.side-user-role{color:#8aa0c4}
+.side-avatar{background:#2457d6;color:#fff}
+.topbar{background:#fff;border-bottom:1px solid var(--line);box-shadow:none}
+.topbar-title{font-size:17px;font-weight:600}
+.topbar-period,.topbar select,.sino-btn{background:#fff;border:1px solid var(--line);border-radius:6px}
+.topbar-period{text-transform:none;letter-spacing:0;font-weight:500}
+.sino-btn{color:#0e1b30;font-size:12.5px;font-weight:600;width:auto;height:34px;padding:0 12px;position:relative}
+.sino-badge{background:#c13b32}
+.dash-hero,.dash-kpi,.dash-snap-card,.dash-chip,.client-card,.prem-card,.cr-bloco,.cr-ficha{background:#fff;border:1px solid var(--line);border-radius:4px;box-shadow:none}
+.dash-hero,.dash-kpi,.dash-snap-card{border-top:2px solid #2457d6}
+.dash-hero{color:#0e1b30}
+.dash-hero:before,.dash-hero:after,.dash-kpi:before{display:none}
+.dash-hero-label,.dash-kpi-label,.dash-snap-label{text-transform:none;letter-spacing:0;font-weight:500;font-size:12.5px;color:#5a6b85}
+.dash-hero-main,.dash-kpi-value,.dash-snap-value{font-weight:500;letter-spacing:-.02em;color:#0e1b30}
+.dash-hero-main small,.dash-hero-sub{color:#5a6b85}
+.dash-hero-foot,.dash-hero-foot strong{color:#0e1b30;font-weight:500}
+.dash-hero-progress,.mini-progress{background:#e4eaf4;border-radius:0}
+.dash-hero-progress span,.mini-progress span{background:#2457d6;border-radius:0}
 .dash-kpis{background:transparent;border:0;box-shadow:none}
-.dash-chip{background:#fff}
-.trend-bars{background:#fff}
-.trend-bar{background:#4f53e0}
-.cr-topo{background:#12151c;color:#fff;border-bottom:0}
-.cr-sub,.cr-tot span,.cr-tot small{color:#9aa3b5}
-.cr-totais{border-top-color:rgba(255,255,255,.12)}
-button.cr-tot:hover,button.cr-tot.on{border-bottom-color:#8c93ff}
-.cr-tot.v b{color:#ff9d94}.cr-tot.h b{color:#ffd27a}
+.dash-kpi,.dash-snap-card{min-height:0;padding:14px 16px}
+.dash-chip{font-weight:500;color:#5a6b85}.dash-chip strong{color:#0e1b30}
+.trend-bars{background:#fff;border:1px solid var(--line);border-radius:4px}
+.trend-bar{background:#8fa9de;border-radius:0;box-shadow:none}
+.trend-bar:hover{background:#2457d6}
+.state-map-scale{background:#c6d3e5}
+.data-table th{background:#eaeff7;color:#5a6b85;font-weight:500;text-transform:none;letter-spacing:0}
+.btn-add,.btn-copy,.admin-tab.active,.cli-coord-tab.active{background:#2457d6;border-color:#2457d6}
+.cr-topo{background:#0a1a33;color:#fff;border-bottom:0}
+.cr-sub,.cr-tot span,.cr-tot small{color:#9fb2d0}
+.cr-totais{border-top-color:rgba(255,255,255,.14)}
+button.cr-tot:hover,button.cr-tot.on{border-bottom-color:#8fa9de}
+.cr-tot.v b{color:#ffb4ae}.cr-tot.h b{color:#ffd9a0}
+.cr-acao.pri{background:#2457d6;border-color:#2457d6}
+.cr-visoes button.on{border-bottom-color:#2457d6}
+.cr-link{color:#2457d6}
 @media print{
   body.cr-imprimindo .side-nav,body.cr-imprimindo .topbar,body.cr-imprimindo .bottom-nav,body.cr-imprimindo .modal-bg,body.cr-imprimindo .toast,body.cr-imprimindo .mobile-overlay,body.cr-imprimindo .cr-nao-imprime{display:none!important}
   body.cr-imprimindo #s-receber{margin:0!important;padding:0!important;min-height:0}
@@ -880,8 +831,6 @@ button.cr-tot:hover,button.cr-tot.on{border-bottom-color:#8c93ff}
   body.cr-imprimindo .cr-tot b{font-size:15px}body.cr-imprimindo .cr-tot{flex-basis:110px}
 }
 </style>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
 </head>
 <body>
 
@@ -1054,7 +1003,7 @@ button.cr-tot:hover,button.cr-tot.on{border-bottom-color:#8c93ff}
     <div class="topbar-title" id="topbar-title">Visão geral</div>
     <div class="topbar-period"><span>Período</span><select id="shell-mes" onchange="setMesGlobal(this.value)"></select></div>
     <div class="topbar-sino">
-      <button class="sino-btn" onclick="sinoToggle()" aria-label="Notificações">🔔<span class="sino-badge" id="sino-badge" style="display:none">0</span></button>
+      <button class="sino-btn" onclick="sinoToggle()" aria-label="Notificações">Avisos<span class="sino-badge" id="sino-badge" style="display:none">0</span></button>
       <div class="sino-dropdown" id="sino-dropdown" style="display:none"></div>
     </div>
   </header>
