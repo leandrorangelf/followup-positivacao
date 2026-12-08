@@ -821,6 +821,19 @@ button.cr-tot:hover,button.cr-tot.on{border-bottom-color:#8fa9de}
 .cr-acao.pri{background:#2457d6;border-color:#2457d6}
 .cr-visoes button.on{border-bottom-color:#2457d6}
 .cr-link{color:#2457d6}
+/* A1b: menos caixas. Faixas continuas e linhas finas no lugar de cards, sem bordas coloridas */
+.dash-hero{background:transparent;border:0;border-top:0;border-radius:0;padding:4px 8px 4px 0}
+.dash-hero-progress{height:4px}
+.dash-snapshot,.dash-kpis{gap:0;background:#fff;border:1px solid var(--line);border-radius:4px;overflow:hidden}
+.dash-kpis{margin-top:12px}
+.dash-snap-card,.dash-kpi{background:transparent;border:0!important;border-left:1px solid var(--line)!important;border-radius:0;box-shadow:none;padding:16px 18px}
+.dash-snap-card:first-child,.dash-kpi:first-child{border-left:0!important}
+.dash-hero-main{font-size:36px}
+.dash-snap-value,.dash-kpi-value{font-size:24px}
+.panel{background:transparent;border:0;border-top:1px solid var(--line);border-radius:0;padding:16px 0 0}
+.panel-title{font-weight:600;font-size:15px}
+.trend-bars{border:0;background:transparent;padding-left:0;padding-right:0}
+.client-card,.prem-card{border-radius:4px}
 @media print{
   body.cr-imprimindo .side-nav,body.cr-imprimindo .topbar,body.cr-imprimindo .bottom-nav,body.cr-imprimindo .modal-bg,body.cr-imprimindo .toast,body.cr-imprimindo .mobile-overlay,body.cr-imprimindo .cr-nao-imprime{display:none!important}
   body.cr-imprimindo #s-receber{margin:0!important;padding:0!important;min-height:0}
