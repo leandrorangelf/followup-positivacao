@@ -855,6 +855,19 @@ button.cr-tot:hover,button.cr-tot.on{border-bottom-color:#8fa9de}
 ::selection{background:#bfd0f5;color:#0a1a33}
 html{scrollbar-color:#9fb2d0 #dde5f0}
 .side-link,.side-sub-link,.topbar select,.sino-btn,.cr-acao{transition:background-color .15s,border-color .15s,color .15s}
+/* A1d: acabamento. Paineis brancos com sombra suave real, divisorias sob titulos, sem borda colorida */
+.dash-hero,#s-dash .dash-hero,.dash-snapshot,.dash-kpis,.panel,#s-dash .panel,.client-card,.prem-card,.cr-bloco,.cr-ficha{background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 1px 2px rgba(10,26,51,.06),0 8px 18px -8px rgba(10,26,51,.12)}
+.dash-snapshot,.dash-kpis{overflow:hidden}
+.panel,#s-dash .panel{padding:20px 22px}
+.panel-title-row{padding-bottom:12px;margin-bottom:8px;border-bottom:1px solid var(--line)}
+.dash-snap-card,.dash-kpi{padding:18px 20px}
+.dash-hero-main,.dash-snap-value,.dash-kpi-value{font-weight:600}
+.dash-chip,.topbar-period{background:#fff;border:1px solid var(--line);border-radius:6px;box-shadow:0 1px 2px rgba(10,26,51,.05)}
+.sino-btn,.topbar select{box-shadow:0 1px 2px rgba(10,26,51,.05)}
+.attention-row{padding:12px 4px;border-radius:4px}
+.data-table th{border-bottom:1px solid var(--line)}
+.data-table td{border-bottom:1px solid #edf1f7}
+.side-link.active{box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
 @media print{
   body.cr-imprimindo .side-nav,body.cr-imprimindo .topbar,body.cr-imprimindo .bottom-nav,body.cr-imprimindo .modal-bg,body.cr-imprimindo .toast,body.cr-imprimindo .mobile-overlay,body.cr-imprimindo .cr-nao-imprime{display:none!important}
   body.cr-imprimindo #s-receber{margin:0!important;padding:0!important;min-height:0}
