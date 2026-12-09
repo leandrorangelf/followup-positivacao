@@ -995,6 +995,12 @@ body{background:radial-gradient(900px 520px at 8% -5%,rgba(99,140,255,.55),trans
 /* o fundo aurora estava coberto por #app-shell/.main/.content sólidos (linha ~873) */
 #app-shell,.main,.content{background:transparent!important}
 body{background:radial-gradient(900px 560px at 6% -5%,rgba(99,140,255,.62),transparent 60%),radial-gradient(820px 540px at 98% 8%,rgba(56,189,248,.5),transparent 60%),radial-gradient(900px 620px at 58% 108%,rgba(167,139,250,.42),transparent 60%),linear-gradient(160deg,#cfdcf2,#dfe6f6 55%,#d3dbf1) fixed!important}
+/* Liquid Glass: brilho especular nítido + saturação/contraste HDR */
+.panel,.chart-box,.coord-card,.forecast-card,.vd-form-card,.metric-card,.vd-metric,.dash-snap-card,.dash-kpi,.dash-strip,.vd-card-ped{-webkit-backdrop-filter:blur(22px) saturate(2.1) contrast(1.06);backdrop-filter:blur(22px) saturate(2.1) contrast(1.06);border:1px solid rgba(255,255,255,.9)!important;box-shadow:inset 0 1.5px 0 #fff,inset 0 -1px 0 rgba(36,87,214,.14),inset 1px 0 0 rgba(255,255,255,.7),inset -1px 0 0 rgba(255,255,255,.35),inset 0 22px 30px -22px rgba(255,255,255,.95),0 2px 4px rgba(10,26,51,.08),0 18px 38px -12px rgba(30,58,120,.42)}
+.dash-strip,.panel{position:relative}
+.dash-strip:after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(115deg,rgba(255,255,255,.55) 0,rgba(255,255,255,0) 22%,rgba(255,255,255,0) 78%,rgba(255,255,255,.3) 100%)}
+.dash-strip-cell .dash-snap-value{text-shadow:0 1px 0 rgba(255,255,255,.9),0 6px 18px var(--tint,transparent)}
+.dash-strip-bar i{box-shadow:0 0 10px var(--cor,transparent),inset 0 1px 0 rgba(255,255,255,.5)}
 /* variações de cor por célula da faixa */
 .dash-strip-cell{position:relative;background:linear-gradient(180deg,var(--tint,transparent),transparent 70%)}
 .dash-strip-cell:before{content:"";position:absolute;left:18%;right:18%;top:0;height:3px;border-radius:0 0 4px 4px;background:var(--cor,transparent)}
