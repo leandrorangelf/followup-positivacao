@@ -992,6 +992,14 @@ body{background:radial-gradient(900px 520px at 8% -5%,rgba(99,140,255,.55),trans
 .dash-strip-meta{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;color:#5a6b85;margin-top:8px;font-weight:600}.dash-strip-meta span:first-child{color:#0e1b30}
 #s-dash .dash-kpi{display:flex!important;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px 16px}
 #s-dash .dash-kpi-label{margin:0 0 8px}#s-dash .dash-kpi-value{justify-content:center;margin:0 0 8px}#s-dash .dash-kpi-sub{text-align:center;align-self:center;margin:0}
+/* o fundo aurora estava coberto por #app-shell/.main/.content sólidos (linha ~873) */
+#app-shell,.main,.content{background:transparent!important}
+body{background:radial-gradient(900px 560px at 6% -5%,rgba(99,140,255,.62),transparent 60%),radial-gradient(820px 540px at 98% 8%,rgba(56,189,248,.5),transparent 60%),radial-gradient(900px 620px at 58% 108%,rgba(167,139,250,.42),transparent 60%),linear-gradient(160deg,#cfdcf2,#dfe6f6 55%,#d3dbf1) fixed!important}
+/* variações de cor por célula da faixa */
+.dash-strip-cell{position:relative;background:linear-gradient(180deg,var(--tint,transparent),transparent 70%)}
+.dash-strip-cell:before{content:"";position:absolute;left:18%;right:18%;top:0;height:3px;border-radius:0 0 4px 4px;background:var(--cor,transparent)}
+.dash-strip-cell.t-g{--cor:#17794a;--tint:rgba(23,121,74,.13)}.dash-strip-cell.t-a{--cor:#d9822b;--tint:rgba(217,130,43,.16)}.dash-strip-cell.t-b{--cor:#2457d6;--tint:rgba(36,87,214,.13)}.dash-strip-cell.t-i{--cor:#7c5cf0;--tint:rgba(124,92,240,.14)}
+.dash-strip-cell.t-g .dash-snap-value{color:#17794a}.dash-strip-cell.t-b .dash-snap-value{color:#1d46b0}.dash-strip-cell.t-i .dash-snap-value{color:#5b3fd0}
 @media(max-width:900px){.dash-strip{grid-template-columns:repeat(2,1fr)}}
 .vd-card-prazo{font-weight:700;color:#41526e}.vd-card-foot .vd-card-datas{margin-top:0}
 @media print{
