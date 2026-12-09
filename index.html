@@ -4946,7 +4946,24 @@ function vdPedidosParaFaturamento(){
   return vdPedidos.filter(p=>vdTipoPedido(p)!=='off'&&vdResumoPedido(p).saldoCx>0&&vdGnreLiberada(p));
 }
 let vdBusca='';
-function vdSetBusca(v){vdBusca=v||'';vdRenderKanban();}
+let vdBuscaTimer=null,vdBuscaSeq=0;
+function vdSetBusca(v){
+  vdBusca=v||'';vdRenderKanban();
+  clearTimeout(vdBuscaTimer);
+  const q=vdBusca.trim();
+  if(!q){vdBuscaSeq++;vdCarregar();return;} // limpou: volta ao mês selecionado
+  if(q.length<2)return;
+  // busca em todos os meses: traz pedidos do cliente e junta aos já carregados (mantém vdAbrirDet funcionando)
+  vdBuscaTimer=setTimeout(async()=>{
+    const seq=++vdBuscaSeq;
+    const filtroCoord=vdCoordFiltro==='todos'?'':'coordenador=eq.'+encodeURIComponent(vdCoordFiltro)+'&';
+    const d=await sb('/rest/v1/pedidos_vendas?'+filtroCoord+'cliente_nome=ilike.'+encodeURIComponent('*'+q+'*')+'&deleted_at=is.null&select=*,pedidos_vendas_itens(*)&order=created_at.desc&limit=500',{ret:true});
+    if(seq!==vdBuscaSeq||!Array.isArray(d))return; // resposta antiga ou erro
+    const ids=new Set(vdPedidos.map(p=>p.id));
+    vdPedidos=vdPedidos.concat(d.filter(dashPedidoValido).filter(p=>!ids.has(p.id)));
+    vdRenderKanban();
+  },300);
+}
 function vdPedidosFiltrados(){
   const lista=vdPedidosFiltradosBase();
   if(!vdBusca.trim())return lista;
