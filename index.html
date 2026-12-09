@@ -3821,6 +3821,9 @@ async function setMesGlobal(value){
     else if(visible==='s-relatorios')await irRelatorios();
     else if(visible==='s-fabrica')await irFabrica();
     else if(visible==='s-evocli')await irEvolutivoCli();
+    })(),new Promise(r=>setTimeout(r,15000))]);
+  }catch(e){
+    console.error(e);toast('Erro ao carregar o mês, tente de novo','error');
   }finally{
     if(sel)sel.disabled=false;
   }
