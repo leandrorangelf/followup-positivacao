@@ -4944,7 +4944,16 @@ function vdSetFiltro(f){
 function vdPedidosParaFaturamento(){
   return vdPedidos.filter(p=>vdTipoPedido(p)!=='off'&&vdResumoPedido(p).saldoCx>0&&vdGnreLiberada(p));
 }
+let vdBusca='';
+function vdSetBusca(v){vdBusca=v||'';vdRenderKanban();}
 function vdPedidosFiltrados(){
+  const lista=vdPedidosFiltradosBase();
+  if(!vdBusca.trim())return lista;
+  const n=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+  const q=n(vdBusca.trim());
+  return lista.filter(p=>n(p.cliente_nome).includes(q));
+}
+function vdPedidosFiltradosBase(){
   // Fabiano só vê pedidos da Fábrica
   const base=isFabiano()?vdPedidos.filter(p=>vdOrigemFaturadoFabiano(p.origem)):vdPedidos;
   const baseFiltrada=vdOrigemFiltro==='todos'?base:
