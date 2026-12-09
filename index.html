@@ -4885,11 +4885,16 @@ async function vdSetCoord(c){
 
 async function vdCarregar(){
   const filtroCoord=vdCoordFiltro==='todos'?'':'coordenador=eq.'+encodeURIComponent(vdCoordFiltro)+'&';
-  const [d,estoque]=await Promise.all([
-    sb('/rest/v1/pedidos_vendas?'+filtroCoord+'mes=eq.'+mesAtual+'&ano=eq.'+anoAtual+'&deleted_at=is.null&select=*,pedidos_vendas_itens(*)&order=created_at.desc&limit=5000',{ret:true}),
+  const sel='&deleted_at=is.null&select=*,pedidos_vendas_itens(*)&order=created_at.desc&limit=5000';
+  // Fabiano: pendências de meses anteriores continuam visíveis na virada do mês
+  const antigos=isFabiano()?sb('/rest/v1/pedidos_vendas?'+filtroCoord+'or=(ano.lt.'+anoAtual+',and(ano.eq.'+anoAtual+',mes.lt.'+mesAtual+'))'+sel,{ret:true}):Promise.resolve([]);
+  const [d,estoque,ant]=await Promise.all([
+    sb('/rest/v1/pedidos_vendas?'+filtroCoord+'mes=eq.'+mesAtual+'&ano=eq.'+anoAtual+sel,{ret:true}),
     sb('/rest/v1/estoque_es?select=sku,qtd',{ret:true}),
+    antigos,
   ]);
-  vdPedidos=(Array.isArray(d)?d:[]).filter(dashPedidoValido);
+  const abertos=(Array.isArray(ant)?ant:[]).filter(dashPedidoValido).filter(p=>vdResumoPedido(p).saldoCx>0);
+  vdPedidos=(Array.isArray(d)?d:[]).filter(dashPedidoValido).concat(abertos);
   vdEstoqueES={};
   (Array.isArray(estoque)?estoque:[]).forEach(r=>{vdEstoqueES[r.sku]=Number(r.qtd||0);});
   vdRenderKanban();
