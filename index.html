@@ -4469,7 +4469,8 @@ function dashCommandHTML(titulo,sub,extra){
   return '<div class="dash-command"><div><h1>'+vdEsc(titulo||'Dashboard')+'</h1><p>'+vdEsc(sub||'Visão geral do mês, metas e pendências comerciais.')+'</p></div><div class="dash-command-meta"><span class="dash-chip">Período <strong>'+vdEsc(MESES[mesAtual]+' '+anoAtual)+'</strong></span>'+(extra||'')+'</div></div>';
 }
 function dashStripCell(rotulo,cx,cor,pct,esq,dir,tom){
-  return '<div class="dash-strip-cell"><div class="dash-snap-label">'+rotulo+'</div><div class="dash-snap-value'+(tom==='warn'?' warn':'')+'">'+dashCx(cx)+' <small>cx</small></div><div class="dash-strip-bar"><i style="width:'+Math.min(100,pct)+'%;background:'+cor+'"></i></div><div class="dash-strip-meta"><span>'+esq+'</span><span>'+dir+'</span></div></div>';
+  const t={'#17794a':'t-g','#d9822b':'t-a','#2457d6':'t-b'}[cor]||'t-b';
+  return '<div class="dash-strip-cell '+(rotulo==='Total do mês'?'t-i':t)+'"><div class="dash-snap-label">'+rotulo+'</div><div class="dash-snap-value'+(tom==='warn'?' warn':'')+'">'+dashCx(cx)+' <small>cx</small></div><div class="dash-strip-bar"><i style="width:'+Math.min(100,pct)+'%;background:'+cor+'"></i></div><div class="dash-strip-meta"><span>'+esq+'</span><span>'+dir+'</span></div></div>';
 }
 function dashOverviewHTML(cfg){
   const meta=Number(cfg.meta||0);
