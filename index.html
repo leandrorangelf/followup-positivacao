@@ -4936,6 +4936,7 @@ async function vdCarregar(){
   vdEstoqueES={};
   (Array.isArray(estoque)?estoque:[]).forEach(r=>{vdEstoqueES[r.sku]=Number(r.qtd||0);});
   vdRenderKanban();
+  if(vdBusca.trim().length>=2)vdSetBusca(vdBusca); // recarregou com busca ativa: refaz a varredura de meses
 }
 
 function vdSetFiltro(f){
