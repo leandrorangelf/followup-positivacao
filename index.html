@@ -4950,11 +4950,6 @@ function vdPedidosFiltrados(){
   const baseFiltrada=vdOrigemFiltro==='todos'?base:
     vdOrigemFiltro==='fabrica'?base.filter(p=>!vdEhDistribuidora(p)):
     base.filter(p=>vdEhDistribuidora(p)&&(vdOrigemFiltro==='dist'||(p.origem||'')===vdOrigemFiltro));
-  if(vdBusca){
-    const n=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
-    const q=n(vdBusca);
-    return baseFiltrada.filter(p=>n(p.cliente_nome).includes(q)).filter(p=>vdFiltro==='todos'||vdFiltroPasse(p));
-  }
   if(vdFiltro==='faturar')return baseFiltrada.filter(p=>vdTipoPedido(p)!=='off'&&vdResumoPedido(p).saldoCx>0&&vdGnreLiberada(p));
   if(vdFiltro==='parcial')return baseFiltrada.filter(vdPedidoFaturadoParcial);
   if(vdFiltro==='pendente')return baseFiltrada.filter(vdPedidoPendente);
