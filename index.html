@@ -4467,12 +4467,11 @@ function dashOverviewHTML(cfg){
       '<div class="dash-hero-progress"><span style="width:'+Math.min(100,pctMeta)+'%"></span></div>'+
       '<div class="dash-hero-foot"><span>Realizado: <strong>'+dashCx(volume)+' cx</strong></span><span>Meta: <strong>'+dashCx(meta)+' cx</strong></span></div>'+
     '</section>'+
-    '<section class="dash-snapshot">'+
-      '<div class="dash-snap-card"><div class="dash-snap-label">Faturado + pendente · Fábrica</div><div class="dash-snap-value">'+dashCx(resumoFab.faturadoCx)+' <small>cx</small></div><div class="dash-snap-note '+(resumoFab.saldoCx?'warn':'ok')+'">+ '+dashCx(resumoFab.saldoCx)+' cx pendente</div></div>'+
-      '<div class="dash-snap-card"><div class="dash-snap-label">Realmente faturado</div><div class="dash-snap-value">'+dashCx(faturadoCx)+' <small>cx</small></div><div class="dash-snap-note ok">Fábrica + distribuidora</div></div>'+
-      '<div class="dash-snap-card"><div class="dash-snap-label">Pendente</div><div class="dash-snap-value">'+dashCx(saldoCx)+' <small>cx</small></div><div class="dash-snap-note '+(saldoCx?'warn':'ok')+'">'+(saldoCx?'Ainda em aberto':'Sem saldo pendente')+'</div></div>'+
-      '<div class="dash-snap-card"><div class="dash-snap-label">Distribuidora</div><div class="dash-snap-value">'+dashCx(distPedido)+' <small>cx</small></div><div class="dash-snap-note">Pedido via distribuidora</div></div>'+
-      '<div class="dash-snap-card"><div class="dash-snap-label">Número geral</div><div class="dash-snap-value">'+dashCx(volume)+' <small>cx</small></div><div class="dash-snap-note">Pedido total do mês</div></div>'+
+    '<section class="dash-strip">'+
+      dashStripCell('Faturado',faturadoCx,'#17794a',dashPct(faturadoCx,volume),dashPct(faturadoCx,volume)+'% do mês','fábrica + dist.')+
+      dashStripCell('Pendente',saldoCx,'#d9822b',dashPct(saldoCx,volume),dashPct(saldoCx,volume)+'% do mês',(cfg.vendas||[]).filter(p=>vdResumoPedido(p).saldoCx>0).length+' pedidos',saldoCx?'warn':'')+
+      dashStripCell('Distribuidora',distPedido,'#2457d6',dashPct(distPedido,volume),dashPct(distPedido,volume)+'% do mês',dist.length+' pedidos')+
+      dashStripCell('Total do mês',volume,'#2457d6',pctMeta,pctMeta+'% da meta',meta>volume?'faltam '+dashCx(meta-volume):'meta batida')+
     '</section>'+
   '</div>';
 }
