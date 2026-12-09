@@ -1033,6 +1033,15 @@ h1,h2,h3,.panel-title,.dash-command h1{color:#0b1b33;font-weight:700;letter-spac
 .state-map-scale{background:linear-gradient(90deg,#eef3fc,#bfe0fd,#38a1f5,#2f66e8,#1b3fa8)!important;height:6px;border-radius:99px;box-shadow:none}
 .state-rank-bar span{background:#2f66e8!important;box-shadow:none}
 .state-rank-uf,.state-rank-value{font-weight:700;color:#0b1b33}
+/* correções: contraste do hero, linhas sem tinta, tabela em largura total */
+.dash-hero .dash-hero-label{color:#a9bddb!important}
+.dash-hero .dash-hero-sub,.dash-hero .dash-hero-foot{color:#dbe6f7}
+.dash-lower{grid-template-columns:1fr}
+.dash-lower .data-table tbody tr,.dash-lower .data-table tbody tr td{background:transparent!important}
+.dash-lower .data-table tbody tr:hover td{background:rgba(36,87,214,.05)!important}
+.dash-lower .data-table td{white-space:nowrap}
+.dash-lower .data-table th,.dash-lower .data-table td{text-align:left}
+.state-map-canvas .datamaps-subunit.on{filter:drop-shadow(0 0 5px rgba(11,27,51,.65))}
 @media(max-width:900px){.dash-strip{grid-template-columns:repeat(2,1fr)}}
 .vd-card-prazo{font-weight:700;color:#41526e}.vd-card-foot .vd-card-datas{margin-top:0}
 @media print{
@@ -4282,8 +4291,8 @@ function dashApuracaoBrHTML(lista){
 function dashMapColor(cx,max){
   // ponytail: paleta própria (azul→teal) pro mapa, separada do roxo usado no resto da UI —
   // combina com o gradiente já usado na legenda (.state-map-scale) em vez de destoar dela.
-  if(!cx)return'#eef3fc';
-  const t=max?Math.max(.18,Math.min(1,cx/max)):0;
+  if(!cx)return'#e6edf8';
+  const t=max?Math.max(.18,Math.min(1,Math.sqrt(cx/max))):0;
   if(t>.82)return'#1b3fa8';
   if(t>.62)return'#2f66e8';
   if(t>.42)return'#38a1f5';
@@ -4374,7 +4383,7 @@ function dashSelecionarUfMapa(uf){
   const r=rows.find(x=>x.uf===uf);
   document.querySelectorAll('.state-rank-row').forEach(btn=>btn.classList.toggle('on',btn.dataset.uf===uf));
   if(typeof d3!=='undefined'){
-    d3.selectAll('#dash-br-map .datamaps-subunit').style('stroke',function(){return this.getAttribute('data-uf')===uf?'#06122a':'#fff';}).style('stroke-width',function(){return this.getAttribute('data-uf')===uf?2.6:((rows.find(x=>x.uf===this.getAttribute('data-uf'))?.cx||0)>0?1.3:1);});
+    d3.selectAll('#dash-br-map .datamaps-subunit').classed('on',function(){return this.getAttribute('data-uf')===uf;}).style('stroke','#fff').style('stroke-width',function(){return this.getAttribute('data-uf')===uf?2.4:1.2;});
   }
   const detail=g('dash-map-detail');
   if(!detail)return;
