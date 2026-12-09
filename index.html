@@ -8524,7 +8524,7 @@ function relRenderPedidos(lista){
       <td style="padding:7px 8px">${badge}</td>
       ${skuTds}
       <td style="padding:7px 8px;text-align:center;font-weight:700">${x.pedidoCx}</td>
-      <td style="padding:7px 8px;font-size:11px;color:${stCor};font-weight:600">${stLabel}</td>
+      <td style="padding:7px 8px;font-size:11px;color:${stCor};font-weight:600;white-space:nowrap">${stLabel}${x.status!=='pedido'&&fatEm?'<div style="font-weight:400;color:var(--muted)">fat. '+fatEm+'</div>':''}${x.saldoCx>0&&x.faturadoCx>0?'<div style="font-weight:400;color:var(--muted)">saldo '+x.saldoCx+' cx</div>':''}</td>
     </tr>`;
   }).join('');
 
