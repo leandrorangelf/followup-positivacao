@@ -8624,18 +8624,10 @@ function relRenderPedidos(lista){
     <input id="rel-add-busca" class="client-search" placeholder="Buscar cliente, UF, coordenador..." oninput="relRenderAdicionar(this.value)" style="width:100%;max-width:420px">
     <div id="rel-add-resultados" style="margin-top:8px"></div>
   </div>
-  ${buscaAtiva?`
-  ${totMensalHtml}
-  ${totClientesHtml}
-  <details style="margin-top:16px">
-    <summary style="cursor:pointer;font-size:12px;color:var(--muted);padding:6px 0">Ver pedidos individuais (${lista.length}) que formam esses totais ▾</summary>
-    <div style="margin-top:10px">${pedidosListHtml}</div>
-  </details>
-  ${totSkuHtml}`:`
   ${pedidosListHtml}
   ${totClientesHtml}
   ${totMensalHtml}
-  ${totSkuHtml}`}`;
+  ${totSkuHtml}`;
 }
 let relTotMensalRows=[];
 let relTotMensalAnos=[];
