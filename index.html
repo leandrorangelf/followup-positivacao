@@ -1033,6 +1033,18 @@ h1,h2,h3,.panel-title,.dash-command h1{color:#0b1b33;font-weight:700;letter-spac
 .state-map-scale{background:linear-gradient(90deg,#eef3fc,#bfe0fd,#38a1f5,#2f66e8,#1b3fa8)!important;height:6px;border-radius:99px;box-shadow:none}
 .state-rank-bar span{background:#2f66e8!important;box-shadow:none}
 .state-rank-uf,.state-rank-value{font-weight:700;color:#0b1b33}
+/* Relatórios: uma barra de filtros, controles segmentados, abas sublinhadas */
+.rel-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:2px 0 16px}
+.rel-bar select,.rel-bar input{height:40px;min-width:0;border:1px solid rgba(15,35,75,.14)!important;border-radius:10px!important;background:#fff!important;box-shadow:none!important;padding:0 12px;font-size:13.5px;font-weight:500;color:#0b1b33}
+.rel-bar input{flex:1 1 220px;max-width:340px}
+.rel-bar .secondary-btn{height:40px;border-radius:10px;background:transparent!important;border:1px solid rgba(15,35,75,.14)!important;box-shadow:none!important;color:#0b1b33;font-weight:600;padding:0 14px}
+.rel-sep{flex:1 1 0}
+.seg{display:inline-flex;padding:3px;background:rgba(15,35,75,.07);border-radius:11px;gap:2px}
+.seg .admin-tab{display:inline-flex;align-items:center;gap:6px;border:0!important;background:transparent!important;box-shadow:none!important;border-radius:8px;padding:7px 14px;font-weight:600;font-size:13px;color:#4a5b78}
+.seg .admin-tab.active{background:#fff!important;color:#0b1b33;box-shadow:0 1px 3px rgba(10,26,51,.16)!important}
+#rel-tabs{gap:4px!important;border-bottom:1px solid rgba(15,35,75,.12);margin-bottom:18px!important}
+#rel-tabs .admin-tab{border:0!important;border-bottom:2px solid transparent!important;background:none!important;box-shadow:none!important;border-radius:0!important;padding:10px 16px;font-weight:600;font-size:14px;color:#4a5b78;margin-bottom:-1px}
+#rel-tabs .admin-tab.active{color:#2457d6;border-bottom-color:#2457d6!important}
 /* correções: contraste do hero, linhas sem tinta, tabela em largura total */
 .dash-hero .dash-hero-label{color:#a9bddb!important}
 .dash-hero .dash-hero-sub,.dash-hero .dash-hero-foot{color:#dbe6f7}
@@ -1977,46 +1989,47 @@ h1,h2,h3,.panel-title,.dash-command h1{color:#0b1b33;font-weight:700;letter-spac
   <div class="page-pad">
     <div class="section-head">
       <div><div class="section-title">Relatórios</div><div class="section-sub" id="rel-sub">Análise de vendas do ano</div></div>
-      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-        <select id="rel-coord" class="client-filter" onchange="relFiltrarCoord(this.value)" style="min-width:160px">
-          <option value="todos">Todos os coordenadores</option>
-        </select>
-        <select id="rel-mes" class="client-filter" onchange="relFiltrarMes(this.value)" style="min-width:130px">
-          <option value="atual">Mês atual</option>
-          <option value="todos">Ano inteiro</option>
-          <option value="custom">Período personalizado</option>
-        </select>
-        <select id="rel-ano" class="client-filter" onchange="relFiltrarAno(this.value)" style="min-width:100px"></select>
-        <select id="rel-origem" class="client-filter" onchange="relFiltrarOrigem(this.value)" style="min-width:150px">
-          <option value="todos">Todas as origens</option>
-          <option value="fabrica">🏭 Fábrica</option>
-          <option value="dist">🚛 Distribuidoras</option>
-        </select>
-        <input id="rel-busca" class="client-search" placeholder="Buscar cliente, UF, origem..." oninput="relFiltrarBusca(this.value)" style="min-width:220px">
-        <button class="secondary-btn" onclick="irRelatorios()">↺ Atualizar</button>
-      </div>
-      <div id="rel-periodo-custom" style="display:none;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px;padding:8px;background:var(--bg-soft,#f4f4f5);border-radius:var(--r-md)">
-        <button class="admin-tab" onclick="relPeriodoRapido(3)">Últimos 3 meses</button>
-        <button class="admin-tab" onclick="relPeriodoRapido(6)">Últimos 6 meses</button>
-        <button class="admin-tab" onclick="relPeriodoRapido(12)">Últimos 12 meses</button>
-        <span style="font-size:12px;color:var(--muted)">De</span>
-        <select id="rel-periodo-de-mes" class="client-filter" style="min-width:110px"></select>
-        <select id="rel-periodo-de-ano" class="client-filter" style="min-width:90px"></select>
-        <span style="font-size:12px;color:var(--muted)">até</span>
-        <select id="rel-periodo-ate-mes" class="client-filter" style="min-width:110px"></select>
-        <select id="rel-periodo-ate-ano" class="client-filter" style="min-width:90px"></select>
-        <button class="primary-btn" onclick="relAplicarPeriodo()">Aplicar</button>
-      </div>
-      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">
+    </div>
+    <div class="rel-bar">
+      <select id="rel-coord" class="client-filter" onchange="relFiltrarCoord(this.value)">
+        <option value="todos">Todos os coordenadores</option>
+      </select>
+      <select id="rel-mes" class="client-filter" onchange="relFiltrarMes(this.value)">
+        <option value="atual">Mês atual</option>
+        <option value="todos">Ano inteiro</option>
+        <option value="custom">Período personalizado</option>
+      </select>
+      <select id="rel-ano" class="client-filter" onchange="relFiltrarAno(this.value)"></select>
+      <select id="rel-origem" class="client-filter" onchange="relFiltrarOrigem(this.value)">
+        <option value="todos">Todas as origens</option>
+        <option value="fabrica">Fábrica</option>
+        <option value="dist">Distribuidoras</option>
+      </select>
+      <input id="rel-busca" class="client-search" placeholder="Buscar cliente, UF, origem..." oninput="relFiltrarBusca(this.value)">
+      <button class="secondary-btn" onclick="irRelatorios()">Atualizar</button>
+      <span class="rel-sep"></span>
+      <div class="seg" role="group" aria-label="Status">
         <button class="admin-tab active" data-rel-st="todos" onclick="relFiltrarStatus('todos')">Todos</button>
-        <button class="admin-tab" data-rel-st="pendente" onclick="relFiltrarStatus('pendente')">⏳ Pendentes</button>
-        <button class="admin-tab" data-rel-st="faturado" onclick="relFiltrarStatus('faturado')">✅ Faturados</button>
+        <button class="admin-tab" data-rel-st="pendente" onclick="relFiltrarStatus('pendente')">Pendentes</button>
+        <button class="admin-tab" data-rel-st="faturado" onclick="relFiltrarStatus('faturado')">Faturados</button>
       </div>
-      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">
+      <div class="seg" role="group" aria-label="Tipo">
         <button class="admin-tab active" data-rel-tp="todos" onclick="relFiltrarTipo('todos')">Todos</button>
-        <button class="admin-tab" data-rel-tp="in" onclick="relFiltrarTipo('in')"><span class="dot-status dot-in"></span></button>
-        <button class="admin-tab" data-rel-tp="off" onclick="relFiltrarTipo('off')"><span class="dot-status dot-off"></span></button>
+        <button class="admin-tab" data-rel-tp="in" onclick="relFiltrarTipo('in')" title="Tipo in"><span class="dot-status dot-in"></span>in</button>
+        <button class="admin-tab" data-rel-tp="off" onclick="relFiltrarTipo('off')" title="Tipo off"><span class="dot-status dot-off"></span>off</button>
       </div>
+    </div>
+    <div id="rel-periodo-custom" style="display:none;gap:8px;align-items:center;flex-wrap:wrap;margin:-4px 0 14px">
+      <button class="admin-tab" onclick="relPeriodoRapido(3)">Últimos 3 meses</button>
+      <button class="admin-tab" onclick="relPeriodoRapido(6)">Últimos 6 meses</button>
+      <button class="admin-tab" onclick="relPeriodoRapido(12)">Últimos 12 meses</button>
+      <span style="font-size:12px;color:var(--muted)">De</span>
+      <select id="rel-periodo-de-mes" class="client-filter" style="min-width:110px"></select>
+      <select id="rel-periodo-de-ano" class="client-filter" style="min-width:90px"></select>
+      <span style="font-size:12px;color:var(--muted)">até</span>
+      <select id="rel-periodo-ate-mes" class="client-filter" style="min-width:110px"></select>
+      <select id="rel-periodo-ate-ano" class="client-filter" style="min-width:90px"></select>
+      <button class="primary-btn" onclick="relAplicarPeriodo()">Aplicar</button>
     </div>
     <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px" id="rel-tabs">
       <button class="admin-tab active" onclick="relAba('pedidos')" id="rel-tab-pedidos">Pedidos</button>
