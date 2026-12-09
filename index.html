@@ -1003,6 +1003,15 @@ body{background:radial-gradient(900px 560px at 6% -5%,rgba(99,140,255,.62),trans
 .dash-strip:after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(115deg,rgba(255,255,255,.55) 0,rgba(255,255,255,0) 22%,rgba(255,255,255,0) 78%,rgba(255,255,255,.3) 100%)}
 .dash-strip-cell .dash-snap-value{text-shadow:0 1px 0 rgba(255,255,255,.9),0 6px 18px var(--tint,transparent)}
 .dash-strip-bar i{box-shadow:0 0 10px var(--cor,transparent),inset 0 1px 0 rgba(255,255,255,.5)}
+/* tipografia: fonte com personalidade, tinta navy profundo (sem cinza), números com gradiente + sombra */
+:root{--muted:#2c4068!important;--text:#06122a!important;--ink:#06122a!important}
+body,button,input,select,textarea{font-family:'Plus Jakarta Sans','Segoe UI',-apple-system,sans-serif!important;letter-spacing:-.005em}
+h1,h2,h3,.panel-title,.dash-command h1{color:#06122a;font-weight:800;letter-spacing:-.025em;text-shadow:0 1px 0 rgba(255,255,255,.85),0 4px 14px rgba(36,87,214,.18)}
+.dash-snap-label,.dash-kpi-label,.dash-hero-label,.dash-strip-meta,.vd-card-stats span{color:#2c4068!important;font-weight:700;text-shadow:0 1px 0 rgba(255,255,255,.8)}
+.dash-strip-meta span:first-child{color:#06122a!important;font-weight:800}
+.dash-strip-cell .dash-snap-value,#s-dash .dash-kpi-value,.vd-card-stats b{font-weight:800;letter-spacing:-.04em;background:linear-gradient(180deg,#06122a 15%,var(--cor,#1d46b0) 130%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;text-shadow:none;filter:drop-shadow(0 1px 0 rgba(255,255,255,.9)) drop-shadow(0 8px 12px var(--tint,rgba(36,87,214,.22)))}
+.dash-strip-cell .dash-snap-value small,#s-dash .dash-kpi-value small{-webkit-text-fill-color:#2c4068;font-weight:700;letter-spacing:0}
+.dash-hero-main{text-shadow:0 2px 0 rgba(0,0,0,.25),0 10px 28px rgba(56,189,248,.55);font-weight:800}
 /* variações de cor por célula da faixa */
 .dash-strip-cell{position:relative;background:linear-gradient(180deg,var(--tint,transparent),transparent 70%)}
 .dash-strip-cell:before{content:"";position:absolute;left:18%;right:18%;top:0;height:3px;border-radius:0 0 4px 4px;background:var(--cor,transparent)}
