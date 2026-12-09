@@ -8512,7 +8512,9 @@ function relRenderPedidos(lista){
       const it=(p.pedidos_vendas_itens||[]).find(x=>x.sku===s);
       return`<td style="text-align:center;padding:7px 5px">${Number(it?.qty_caixas||0)||'—'}</td>`;
     }).join('');
-    const mes=MESES[p.mes]?.slice(0,3)||'—';
+    const dtBR=iso=>iso?new Date(iso).toLocaleDateString('pt-BR'):null;
+    const mes=dtBR(p.created_at)||(MESES[p.mes]?.slice(0,3)||'—');
+    const fatEm=dtBR(p.faturado_at);
     return`<tr style="border-top:1px solid var(--border);${i%2===1?'background:var(--soft)':''}">
       <td style="padding:7px 8px"><input type="checkbox" onchange="relToggleSel('${p.id}')" ${relSelecionados.has(p.id)?'checked':''}></td>
       <td style="padding:7px 8px;color:var(--muted);font-size:11px">${i+1}</td>
