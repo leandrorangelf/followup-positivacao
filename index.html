@@ -959,6 +959,28 @@ input:focus,select:focus,textarea:focus{outline:0;border-color:#2457d6;box-shado
 .apur-bar i{display:block;height:100%;border-radius:999px;background:#2457d6}
 .apur-cx{text-align:right;font-weight:700;font-size:15px;font-variant-numeric:tabular-nums;color:#0a1a33}.apur-cx small{font-size:11px;color:#5a6b85;font-weight:600}
 .apur-row .table-scroll{margin:4px 10px 14px;padding:6px 12px;background:#f7f9fd;border:1px solid #dbe3f0;border-radius:12px}
+/* A2: glass — fundo aurora + vidro fosco, cards compactos */
+body{background:radial-gradient(900px 520px at 8% -5%,rgba(99,140,255,.55),transparent 60%),radial-gradient(800px 520px at 95% 10%,rgba(56,189,248,.40),transparent 60%),radial-gradient(900px 600px at 60% 105%,rgba(167,139,250,.38),transparent 60%),linear-gradient(160deg,#cfdcf2,#dfe6f6 55%,#d3dbf1) fixed}
+.panel,.chart-box,.coord-card,.forecast-card,.ps-card,.vd-ficha-card,.vd-form-card,.vd-kanban-col,.metric-card,.vd-metric,.dash-snap-card,.dash-kpi,.reg-fat-filters,.goals-table,.gestao-table{background:linear-gradient(145deg,rgba(255,255,255,.72),rgba(255,255,255,.42))!important;-webkit-backdrop-filter:blur(18px) saturate(1.7);backdrop-filter:blur(18px) saturate(1.7);border:1px solid rgba(255,255,255,.75)!important;border-radius:18px;box-shadow:inset 0 1px 0 rgba(255,255,255,.9),inset 0 -1px 0 rgba(36,87,214,.06),0 2px 4px rgba(10,26,51,.06),0 14px 34px -12px rgba(30,58,120,.32)}
+.vd-card-ped,.pending-item,.cli-item,.gestao-pend-row,.reg-fat-row{background:linear-gradient(145deg,rgba(255,255,255,.85),rgba(255,255,255,.55))!important;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.85)!important;border-radius:14px;box-shadow:inset 0 1px 0 #fff,0 2px 6px rgba(10,26,51,.07),0 10px 20px -10px rgba(30,58,120,.3)}
+.vd-card-ped:hover{transform:translateY(-2px);box-shadow:inset 0 1px 0 #fff,0 4px 10px rgba(10,26,51,.1),0 18px 28px -10px rgba(30,58,120,.4)}
+.dash-hero{border-radius:18px!important;background:linear-gradient(145deg,#0b1d3d,#12306a 70%,#1b4a9e)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 18px 40px -14px rgba(10,26,51,.6)}
+#s-dash .dash-snap-card{min-height:0;padding:14px 16px;gap:2px}
+#s-dash .dash-snap-label{min-height:0;margin-bottom:6px}
+#s-dash .dash-snap-value{margin-bottom:6px}
+#s-dash .dash-snap-note{min-height:0;margin-top:0;padding:3px 9px;border-radius:999px;background:rgba(10,26,51,.06);width:fit-content;font-weight:600}
+#s-dash .dash-snap-note.ok{background:rgba(23,121,74,.12)}#s-dash .dash-snap-note.warn{background:rgba(168,98,10,.14)}
+#s-dash .dash-kpi{min-height:0;padding:14px 18px;display:grid;grid-template-columns:auto 1fr;grid-template-areas:"l l" "v s";align-items:end;column-gap:12px}
+#s-dash .dash-kpi-label{grid-area:l;margin-bottom:6px}#s-dash .dash-kpi-value{grid-area:v}#s-dash .dash-kpi-sub{grid-area:s;text-align:right;align-self:end;margin:0 0 4px}
+.vd-kanban-col{padding:10px}
+.vd-card-ped{padding:11px 12px!important}
+.vd-card-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:9px}
+.vd-card-stats>div{background:rgba(36,87,214,.07);border-radius:10px;padding:6px 8px;text-align:center;line-height:1.1}
+.vd-card-stats b{display:block;font-size:16px;font-weight:800;color:#0a1a33}
+.vd-card-stats span{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#5a6b85}
+.vd-card-stats .is-saldo{background:rgba(168,98,10,.13)}.vd-card-stats .is-saldo b{color:#a8620a}
+.vd-card-foot{margin-top:8px;display:flex;flex-direction:column;gap:2px;font-size:10.5px;color:#5a6b85}
+.vd-card-prazo{font-weight:700;color:#41526e}.vd-card-foot .vd-card-datas{margin-top:0}
 @media print{
   body.cr-imprimindo .side-nav,body.cr-imprimindo .topbar,body.cr-imprimindo .bottom-nav,body.cr-imprimindo .modal-bg,body.cr-imprimindo .toast,body.cr-imprimindo .mobile-overlay,body.cr-imprimindo .cr-nao-imprime{display:none!important}
   body.cr-imprimindo #s-receber{margin:0!important;padding:0!important;min-height:0}
