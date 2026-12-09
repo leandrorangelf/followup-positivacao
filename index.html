@@ -8488,6 +8488,31 @@ function relImprimirForecast(){
     </table>`);
 }
 
+function relToggleDet(id){
+  const r=document.getElementById('rel-det-'+id),s=document.getElementById('rel-seta-'+id);
+  if(!r)return;
+  const abrir=r.style.display==='none';
+  r.style.display=abrir?'table-row':'none';
+  if(s)s.textContent=abrir?'▾':'▸';
+}
+function relDetalhePedidoHTML(p,colspan){
+  const x=vdResumoPedido(p);
+  const f=iso=>iso?new Date(iso).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}):null;
+  const brl=v=>'R$ '+Number(v||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+  const itens=(p.pedidos_vendas_itens||[]).filter(i=>Number(i.qty_caixas||0)>0);
+  const linhas=itens.map(i=>{
+    const q=Number(i.qty_caixas||0),fat=Math.min(q,Number(i.qty_faturada||0));
+    const valor=q*Number(i.packs_por_caixa||0)*Number(i.valor_pacote||0);
+    return '<tr><td style="padding:4px 10px;font-weight:600">'+vdEsc(i.sku)+'</td><td style="text-align:center">'+q+'</td><td style="text-align:center;color:#16a34a">'+fat+'</td><td style="text-align:center;color:'+(q-fat>0?'#d97706':'var(--muted)')+'">'+(q-fat)+'</td><td style="text-align:right;padding-right:10px">'+brl(valor)+'</td></tr>';
+  }).join('');
+  const datas=[['Criado',f(p.created_at)+(p.criado_por?' · '+vdEsc(p.criado_por):'')],['GNRE calculada',f(p.gnre_retornado_at)],['GNRE paga',f(p.gnre_pago_at)],['Faturado',f(p.faturado_at)]].filter(d=>d[1]&&d[1]!=='null').map(d=>'<div><span style="color:var(--muted)">'+d[0]+':</span> '+d[1]+'</div>').join('');
+  const obs=[p.faturamento_observacao,p.observacao].map(v=>String(v||'').trim()).filter(Boolean).map(vdEsc).join(' · ');
+  return '<tr id="rel-det-'+p.id+'" style="display:none;background:var(--soft)"><td colspan="'+colspan+'" style="padding:10px 14px"><div style="display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start">'+
+    '<table style="font-size:12px;border-collapse:collapse;min-width:360px"><thead><tr style="color:var(--muted);font-size:11px;text-transform:uppercase"><th style="text-align:left;padding:4px 10px">Produto</th><th>Pedido</th><th>Saiu</th><th>Saldo</th><th style="text-align:right;padding-right:10px">Valor</th></tr></thead><tbody>'+(linhas||'<tr><td colspan="5" style="padding:6px 10px;color:var(--muted)">Sem itens detalhados</td></tr>')+
+    '<tr style="border-top:1px solid var(--border);font-weight:700"><td style="padding:4px 10px">Total (cx)</td><td style="text-align:center">'+x.pedidoCx+'</td><td style="text-align:center;color:#16a34a">'+x.faturadoCx+'</td><td style="text-align:center">'+x.saldoCx+'</td><td style="text-align:right;padding-right:10px">'+brl(x.pedidoValor)+'</td></tr></tbody></table>'+
+    '<div style="font-size:12px;line-height:1.7"><div><span style="color:var(--muted)">Prazo:</span> '+vdEsc(vdPrazoLabel(p))+'</div>'+datas+(obs?'<div><span style="color:var(--muted)">Obs.:</span> '+obs+'</div>':'')+'</div>'+
+  '</div></td></tr>';
+}
 function relRenderPedidos(lista){
   const RSKUS=VD_SKUS;
   if(!lista.length){g('rel-content').innerHTML='<div class="empty">Nenhum pedido no período.</div>';return;}
