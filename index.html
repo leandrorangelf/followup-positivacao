@@ -2208,7 +2208,8 @@ function renderNav(navId,active){
     {id:'registro',icon:'document',label:'Registro'},
     {id:'gnre',icon:'document',label:'GNRE'},
   ]:(isAdmin||user==='vagner')?[
-    ...(user==='admin'?[{id:'gestao',icon:'tv',label:'Gestão'}]:[]),
+    {id:'gestao',icon:'tv',label:'Gestão'},
+    {id:'planilha',icon:'clipboard',label:'Planilha'},
     {id:'dash',icon:'dashboard',label:'Dashboard'},
     {id:'vendas',icon:'money',label:'Vendas'},
     {id:'premiacao',icon:'trophy',label:'Premiação'},
