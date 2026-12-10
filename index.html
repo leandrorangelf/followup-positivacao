@@ -5091,7 +5091,7 @@ function vdCardHTML(p,grupo){
   const obsFat=String(p.faturamento_observacao||'').trim();
   const temComentario=!!(String(p.comentario_vagner||'').trim()||String(p.comentario_fabiano||'').trim());
   return '<div class="vd-card-ped vd-card-'+(grupo||'liberado')+'" onclick="vdAbrirDet(\''+p.id+'\')">'+
-    '<div class="vd-card-row"><div class="vd-card-cli">'+vdEsc(p.cliente_nome)+(p.cliente_uf?' · '+vdEsc(p.cliente_uf):'')+
+    '<div class="vd-card-row"><div class="vd-card-cli">'+(p.numero?'#'+p.numero+' · ':'')+vdEsc(p.cliente_nome)+(p.cliente_uf?' · '+vdEsc(p.cliente_uf):'')+
       (p.origem?'<div class="vd-card-origem" style="margin-top:5px">'+vdOrigemBadgeHTML(p.origem)+'</div>':'')+'</div></div>'+
     '<div class="vd-card-meta">'+
       '<span class="dot-status '+(p.tipo==='in'?'dot-in':'dot-off')+'"></span>'+vdGnreBadgeHTML(p)+
