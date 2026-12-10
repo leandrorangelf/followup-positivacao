@@ -6799,7 +6799,7 @@ function planilhaRender(){
     const stLabel=x.faturadoCx<=0?'Pendente':x.saldoCx>0?'Parcial':'Completo';
     return '<tr onclick="vdAbrirDet(\''+p.id+'\')" style="cursor:pointer">'+
       '<td>'+dataLancado+'</td>'+
-      '<td>#'+(i+1)+'</td>'+
+      '<td>#'+(p.numero||vdPedidos.length-i)+'</td>'+ // sem a coluna numero: ordem do ano, 1 = mais antigo
       '<td>'+vdEsc(itens)+'</td>'+
       '<td>'+vdEsc(p.cliente_nome)+(p.cliente_uf?' · '+vdEsc(p.cliente_uf):'')+'</td>'+
       '<td>'+vdEsc(p.coordenador||'—')+'</td>'+
