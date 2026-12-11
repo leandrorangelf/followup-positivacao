@@ -9118,7 +9118,7 @@ function relImprimirLista(lista,titulo){
     const stLabel=x.status==='faturado'?'Faturado':x.status==='entregue'?'Entregue':x.status==='parcial'?'Parcial':'Pendente';
     const mes=MESES[p.mes]?.slice(0,3)||'—';
     const skuTds=RSKUS.map(s=>{const it=(p.pedidos_vendas_itens||[]).find(x=>x.sku===s);return`<td class="c">${Number(it?.qty_caixas||0)||'—'}</td>`;}).join('');
-    return`<tr><td>${i+1}</td><td><strong>${vdEsc(p.cliente_nome)}</strong></td><td>${vdEsc(p.cliente_uf||'—')}</td><td>${vdEsc(p.coordenador)}</td><td>${mes}</td><td>${badge}</td>${skuTds}<td class="r"><strong>${x.pedidoCx}</strong></td><td>${stLabel}</td></tr>`;
+    return`<tr><td>${p.numero||i+1}</td><td><strong>${vdEsc(p.cliente_nome)}</strong></td><td>${vdEsc(p.cliente_uf||'—')}</td><td>${vdEsc(p.coordenador)}</td><td>${mes}</td><td>${badge}</td>${skuTds}<td class="r"><strong>${x.pedidoCx}</strong></td><td>${stLabel}</td></tr>`;
   }).join('');
   relPrintWindow(titulo,`
     <table>
