@@ -6486,7 +6486,7 @@ function regRender(){
     const statusTxt=p.parcial_de?'<span class="reg-fat-rem">↩ Remanescente</span>':p.is_parcial?'<span class="reg-fat-parcial">Parcial</span>':'<span class="reg-fat-completo">Completo</span>';
     return '<div class="reg-fat-row">'+
       '<span>'+fatAt+'</span>'+
-      '<span><strong>'+vdEsc(p.cliente_nome)+'</strong>'+(p.cliente_uf?' · '+vdEsc(p.cliente_uf):'')+'<br><small style="color:var(--muted)">'+vdEsc(p.coordenador)+'</small></span>'+
+      '<span><strong>'+(p.numero?vdNum(p)+' · ':'')+vdEsc(p.cliente_nome)+'</strong>'+(p.cliente_uf?' · '+vdEsc(p.cliente_uf):'')+'<br><small style="color:var(--muted)">'+vdEsc(p.coordenador)+'</small></span>'+
       '<span>'+(p.origem?vdEsc(p.origem):'<span style="color:var(--muted)">—</span>')+'</span>'+
       '<span>'+(p.faturado_por?vdEsc(p.faturado_por):'<span style="color:var(--muted)">—</span>')+'</span>'+
       '<span style="font-size:11px">'+vdEsc(skusFat)+'</span>'+
