@@ -2716,7 +2716,7 @@ function crAbrirConferir(){
   crModal('<div class="modal-title">Conferir</div><div class="modal-sub">Valores faturados que não estão em parcela nem a caminho. Informe o dia em que o cliente recebeu.</div>'+
     (crDados.conferir.map(({pedido:p,motivo,valorCentavos:falta})=>{
       const id=vdEsc(p.id);
-      return '<div class="cr-item"><strong>'+vdEsc(p.cliente_nome)+'</strong> · '+crFmt(falta)+' · '+vdEsc(vdPrazoLabel(p))+'<div>'+CR_MOTIVOS[motivo]+(p.created_at?' · pedido de '+crData(CR.dataSP(p.created_at)):'')+'</div>'+
+      return '<div class="cr-item"><strong>'+vdEsc(vdRotulo(p))+'</strong> · '+crFmt(falta)+' · '+vdEsc(vdPrazoLabel(p))+'<div>'+CR_MOTIVOS[motivo]+(p.created_at?' · pedido de '+crData(CR.dataSP(p.created_at)):'')+'</div>'+
         '<div class="cr-barra"><input type="date" class="client-filter" id="cr-conf-'+id+'" max="'+crHoje()+'"><button class="cr-acao" id="cr-conf-btn-'+id+'" onclick="crConferir(\''+id+'\',g(\'cr-conf-'+id+'\').value)">Criar parcelas</button></div></div>';
     }).join('')||'<div class="cr-item">Nada para conferir.</div>')+
     '<div class="cr-barra" style="margin-top:12px"><button class="cr-acao" onclick="crFecharModal()">Fechar</button></div>');
@@ -4901,7 +4901,7 @@ function renderInOffSection(vendas,showCoord){
   const inSkus=skuT(inList),offSkus=skuT(offList);
   const linhas=[...inList.map(p=>({p,tipo:'in'})),...offList.map(p=>({p,tipo:'off'}))].map(({p,tipo})=>{
     const skus={};(p.pedidos_vendas_itens||[]).forEach(i=>{skus[i.sku]=Number(i.qty_caixas||0);});
-    return{nome:p.cliente_nome,coord:p.coordenador,tipo,cx:vdResumoPedido(p).pedidoCx,skus};
+    return{nome:vdRotulo(p),coord:p.coordenador,tipo,cx:vdResumoPedido(p).pedidoCx,skus};
   });
   const thCoord=showCoord?'<th style="padding:7px 8px">Coord</th>':'';
   const thSkus=RSKUS.map(s=>'<th style="text-align:center;padding:7px 6px">'+s+'</th>').join('');
@@ -5084,6 +5084,7 @@ function vdRenderKanban(){
 }
 
 const vdNum=p=>p&&p.numero?'#'+p.numero:'';
+const vdRotulo=p=>(p&&p.numero?'#'+p.numero+' · ':'')+(p?p.cliente_nome:'');
 function vdCardHTML(p,grupo){
   const x=vdResumoPedido(p),cx=x.pedidoCx;
   const prazo=vdPrazoLabel(p);
@@ -5742,7 +5743,7 @@ function vdAbrirComentario(id){
   const p=vdPedidos.find(x=>x.id===id);if(!p)return;
   const campo=vdCampoComentarioPedido(),autor=vdAutorComentarioPedido();
   vdComentPedidoId=id;
-  g('vd-coment-title').textContent='Comentario '+autor+' · '+p.cliente_nome+(p.cliente_uf?' / '+p.cliente_uf:'');
+  g('vd-coment-title').textContent='Comentario '+autor+' · '+vdRotulo(p)+(p.cliente_uf?' / '+p.cliente_uf:'');
   g('vd-coment-text').value=p[campo]||'';
   g('modal-vd-coment').classList.add('open');
   setTimeout(()=>g('vd-coment-text').focus(),50);
@@ -5752,7 +5753,7 @@ function vdAbrirResponsavel(){
   if(!vdDetAtual)return;
   if(!vdPodeEditar()){toast('Acesso restrito','error');return}
   const p=vdDetAtual;vdRespPedidoId=p.id;
-  g('vd-resp-title').textContent='Trocar responsável · '+p.cliente_nome+(p.cliente_uf?' / '+p.cliente_uf:'');
+  g('vd-resp-title').textContent='Trocar responsável · '+vdRotulo(p)+(p.cliente_uf?' / '+p.cliente_uf:'');
   g('vd-resp-sel').innerHTML=CLI_OWNER_KEYS.map(n=>'<option value="'+vdEsc(n)+'"'+(n===p.coordenador?' selected':'')+'>'+vdEsc(n)+(n===p.coordenador?' (atual)':'')+'</option>').join('');
   g('modal-vd-resp').classList.add('open');
 }
@@ -5766,7 +5767,7 @@ async function vdSalvarResponsavel(){
     const resp=await fetch('/api/pedidos-vendas/responsavel',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,coordenador:novo})});
     const j=await resp.json().catch(()=>({}));
     if(!resp.ok||!j.ok){toast('Erro ao trocar responsável','error');return}
-    auditLog('editar','Responsável alterado · '+p.cliente_nome,'Coordenador: '+novo+' (antes: '+p.coordenador+') · '+MESES[p.mes]+'/'+p.ano+' · '+(p.total_caixas||0)+' cx',id);
+    auditLog('editar','Responsável alterado · '+vdRotulo(p),'Coordenador: '+novo+' (antes: '+p.coordenador+') · '+MESES[p.mes]+'/'+p.ano+' · '+(p.total_caixas||0)+' cx',id);
     toast('Pedido movido para '+novo,'ok');
     vdFecharResponsavel();vdFecharDet();
     await vdCarregar();
@@ -5790,7 +5791,7 @@ async function vdSalvarComentario(){
     }
     p[campo]=txt||null;
     if(vdDetAtual&&vdDetAtual.id===p.id)vdDetAtual=p;
-    auditLog('editar','Comentario do '+autor+' · '+p.cliente_nome,txt||'Comentario removido',p.id);
+    auditLog('editar','Comentario do '+autor+' · '+vdRotulo(p),txt||'Comentario removido',p.id);
     toast(txt?'Comentario salvo':'Comentario removido','ok');
     vdFecharComentario();
     vdRenderKanban();
@@ -5808,7 +5809,7 @@ function vdAbrirFaturamento(id){
   if(x.saldoCx<=0){toast('Pedido já faturado por completo','info');return}
   vdFatPedidoId=id;
   g('vd-fat-title').textContent=p.tipo==='off'?'Confirmar entrega':'Confirmar faturamento';
-  g('vd-fat-sub').textContent=p.cliente_nome+' · informe apenas as caixas que saíram agora';
+  g('vd-fat-sub').textContent=vdRotulo(p)+' · informe apenas as caixas que saíram agora';
   g('vd-fat-itens').innerHTML=x.itens.map(i=>{
     const ped=Number(i.qty_caixas||0),fat=Number(i.qty_faturada||0),saldo=Math.max(0,ped-fat);
     return '<div class="vd-fat-row"><strong>'+vdEsc(vdSkuLabel(i.sku))+'</strong><span>'+ped+' cx</span><span>'+fat+' cx</span><input class="vd-fat-input" data-id="'+vdEsc(i.id)+'" type="number" min="0" max="'+saldo+'" step="1" value="0" oninput="vdAtualizarFatResumo()"></div>';
@@ -5863,7 +5864,7 @@ async function vdSalvarFaturamento(){
     if(!jFat.pedidoOk){toast('Caixas registradas, mas a observação não foi salva','error')}
     else toast(completo?'Pedido faturado por completo':'Faturamento parcial registrado','ok');
     auditLog('faturar',
-      (completo?'Faturamento completo':'Faturamento parcial')+' · '+p.cliente_nome,
+      (completo?'Faturamento completo':'Faturamento parcial')+' · '+vdRotulo(p),
       'Coordenador: '+p.coordenador+' · '+totalAgora+' cx faturadas agora · saldo restante: '+Math.max(0,x.saldoCx-totalAgora)+' cx',
       p.id
     );
@@ -5881,8 +5882,8 @@ async function vdReverterFaturamento(id){
   if(x.faturadoCx<=0){toast('Pedido não tem faturamento para reverter','info');return}
   const hist=Array.isArray(p.faturamento_historico)?p.faturamento_historico:[];
   const msg=hist.length
-    ?'Reverter o último lançamento de faturamento de "'+p.cliente_nome+'"?\n\nVolta o pedido pro estado de antes dessa etapa (não zera as etapas anteriores).'
-    :'Reverter faturamento de "'+p.cliente_nome+'"?\n\nEsse pedido não tem histórico de etapas — vai zerar as '+x.faturadoCx+' cx faturadas e voltar pra pendente.';
+    ?'Reverter o último lançamento de faturamento de "'+vdRotulo(p)+'"?\n\nVolta o pedido pro estado de antes dessa etapa (não zera as etapas anteriores).'
+    :'Reverter faturamento de "'+vdRotulo(p)+'"?\n\nEsse pedido não tem histórico de etapas — vai zerar as '+x.faturadoCx+' cx faturadas e voltar pra pendente.';
   if(!confirm(msg))return;
   try{
     const respRev=await fetch('/api/pedidos-vendas/reverter-faturamento',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:p.id})});
@@ -5890,7 +5891,7 @@ async function vdReverterFaturamento(id){
     if(!respRev.ok||!jRev.ok){toast('Erro ao reverter faturamento','error');return}
     if(!jRev.pedidoOk){toast('Erro ao atualizar o pedido','error')}
     else toast(jRev.zerouTudo?'Faturamento zerado (sem histórico de etapas)':jRev.restante>0?'Última etapa revertida — ainda há '+jRev.restante+' etapa(s) anterior(es)':'Última etapa revertida','ok');
-    auditLog('reverter_faturamento','Reversão de faturamento · '+p.cliente_nome,'Coordenador: '+p.coordenador+' · '+(jRev.zerouTudo?'zerado (sem histórico)':'revertida a última etapa, restam '+jRev.restante),p.id);
+    auditLog('reverter_faturamento','Reversão de faturamento · '+vdRotulo(p),'Coordenador: '+p.coordenador+' · '+(jRev.zerouTudo?'zerado (sem histórico)':'revertida a última etapa, restam '+jRev.restante),p.id);
     await vdCarregar();
   }catch(e){toast('Erro ao reverter faturamento','error');}
 }
@@ -5929,7 +5930,7 @@ async function vdSalvarUploadGnre(id,tipo,file){
   const r=await fetch('/api/pedidos-vendas/gnre-attach',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,tipo,path,fileName:file.name,gnrePendente})});
   const jAttach=await r.json().catch(()=>({}));
   if(!r.ok||!jAttach.ok){toast('Arquivo subiu, mas não consegui salvar no pedido. Rode o SQL de anexos.','error');return}
-  auditLog('editar',(tipo==='gnre'?'GNRE anexada':'Comprovante GNRE anexado')+' · '+p.cliente_nome,'Usuário: '+user+' · Arquivo: '+file.name,id);
+  auditLog('editar',(tipo==='gnre'?'GNRE anexada':'Comprovante GNRE anexado')+' · '+vdRotulo(p),'Usuário: '+user+' · Arquivo: '+file.name,id);
   toast(tipo==='gnre'?'GNRE anexada':'Comprovante anexado. Gestão precisa confirmar o pagamento.','ok');
   await vdCarregar();
 }
@@ -5941,7 +5942,7 @@ async function vdAtualizarGnre(id,payload,msg){
   const respGnre=await fetch('/api/pedidos-vendas/gnre-manage',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,payload})});
   const jGnre=await respGnre.json().catch(()=>({}));
   if(!respGnre.ok||!jGnre.ok){toast('Erro ao atualizar GNRE. Rode o SQL de GNRE no Supabase.','error');return}
-  auditLog('editar','GNRE atualizada · '+p.cliente_nome,'Status: '+(payload.gnre_status||vdGnreStatus(p))+(payload.gnre_valor!=null?' · Valor: '+vdFmt(payload.gnre_valor):''),id);
+  auditLog('editar','GNRE atualizada · '+vdRotulo(p),'Status: '+(payload.gnre_status||vdGnreStatus(p))+(payload.gnre_valor!=null?' · Valor: '+vdFmt(payload.gnre_valor):''),id);
   toast(msg||'GNRE atualizada','ok');
   await vdCarregar();
 }
@@ -5949,11 +5950,11 @@ async function vdRemoverAnexoGnre(id,tipo){
   const p=vdPedidos.find(x=>x.id===id);if(!p)return;
   const nome=tipo==='gnre'?'a guia GNRE':'o comprovante';
   const arq=tipo==='gnre'?p.gnre_arquivo_nome:p.gnre_comprovante_nome;
-  if(!confirm('Remover '+nome+(arq?' ('+arq+')':'')+' de '+p.cliente_nome+'? O arquivo será apagado e você poderá anexar o correto em seguida.'))return;
+  if(!confirm('Remover '+nome+(arq?' ('+arq+')':'')+' de '+vdRotulo(p)+'? O arquivo será apagado e você poderá anexar o correto em seguida.'))return;
   const resp=await fetch('/api/pedidos-vendas/gnre-remover',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,tipo})});
   const j=await resp.json().catch(()=>({}));
   if(!resp.ok||!j.ok){toast(j.error==='gnre_ja_paga'?'GNRE já paga — só Fabiano/admin podem remover':'Erro ao remover anexo','error');return}
-  auditLog('editar','Anexo removido · '+p.cliente_nome,(tipo==='gnre'?'Guia GNRE':'Comprovante')+' removido'+(arq?' · '+arq:'')+' · Coordenador: '+p.coordenador,id);
+  auditLog('editar','Anexo removido · '+vdRotulo(p),(tipo==='gnre'?'Guia GNRE':'Comprovante')+' removido'+(arq?' · '+arq:'')+' · Coordenador: '+p.coordenador,id);
   toast('Anexo removido','ok');
   vdFecharDet();
   await vdCarregar();
@@ -5965,7 +5966,7 @@ async function vdAbrirGnreValor(id){
   if(!vdPodeGerenciarGnre()){toast('Acesso restrito a GNRE','error');return}
   const p=vdPedidos.find(x=>x.id===id);if(!p)return;
   const atual=p.gnre_valor?String(p.gnre_valor).replace('.',','):'';
-  const v=prompt('Valor da GNRE para '+p.cliente_nome+' (use vírgula ou ponto):',atual);
+  const v=prompt('Valor da GNRE para '+vdRotulo(p)+' (use vírgula ou ponto):',atual);
   if(v===null)return;
   const valor=vdParseValor(v);
   if(valor<=0&&!confirm('Salvar GNRE com valor zero?'))return;
@@ -5978,7 +5979,7 @@ async function vdMarcarGnrePaga(id){
 }
 async function vdMarcarGnreIsenta(id){
   const p=vdPedidos.find(x=>x.id===id);if(!p)return;
-  if(!confirm('Marcar GNRE como isenta para '+p.cliente_nome+'? O pedido será liberado para faturamento.'))return;
+  if(!confirm('Marcar GNRE como isenta para '+vdRotulo(p)+'? O pedido será liberado para faturamento.'))return;
   await vdAtualizarGnre(id,{gnre_status:'isenta',gnre_pago_at:new Date().toISOString()},'GNRE isenta. Pedido liberado para faturamento');
 }
 
@@ -5988,7 +5989,7 @@ async function vdDecidirPrazo(id,aprovar){
   const j=await resp.json().catch(()=>({}));
   if(!resp.ok||!j.ok){toast('Erro ao decidir prazo','error');return}
   toast(aprovar?'Prazo aprovado':'Prazo rejeitado — pedido volta pra à vista','ok');
-  auditLog('editar',(aprovar?'Prazo aprovado':'Prazo rejeitado')+(p?' · '+p.cliente_nome:''),'Decidido por '+user,id);
+  auditLog('editar',(aprovar?'Prazo aprovado':'Prazo rejeitado')+(p?' · '+vdRotulo(p):''),'Decidido por '+user,id);
   vdFecharDet();await vdCarregar();
 }
 async function vdAprovarPrazo(id){await vdDecidirPrazo(id,true)}
@@ -6015,7 +6016,7 @@ async function vdExcluirPedido(){
   const respExc=await fetch('/api/pedidos-vendas/status',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:vdDetAtual.id,tipo:'excluir'})});
   const jExc=await respExc.json().catch(()=>({}));
   if(!respExc.ok||!jExc.ok){toast('Erro ao excluir','error');return}
-  auditLog('excluir','Pedido excluído · '+vdDetAtual.cliente_nome,'id:'+vdDetAtual.id+' · Coordenador: '+vdDetAtual.coordenador+' · '+MESES[vdDetAtual.mes]+'/'+vdDetAtual.ano+' · '+(vdDetAtual.total_caixas||0)+' cx',vdDetAtual.id);
+  auditLog('excluir','Pedido excluído · '+vdRotulo(vdDetAtual),'id:'+vdDetAtual.id+' · Coordenador: '+vdDetAtual.coordenador+' · '+MESES[vdDetAtual.mes]+'/'+vdDetAtual.ano+' · '+(vdDetAtual.total_caixas||0)+' cx',vdDetAtual.id);
   toast('Excluído','ok');
   vdFecharDet();await vdCarregar();
 }
@@ -6028,11 +6029,11 @@ function vdEditarPedidoPorId(id){
 async function vdExcluirPedidoPorId(id){
   if(!isAdmin){toast('Acesso restrito ao gestor','error');return}
   const p=vdPedidos.find(x=>x.id===id);if(!p)return;
-  if(!confirm('Excluir o pedido de '+p.cliente_nome+'?\n\nO pedido ficará oculto mas poderá ser restaurado pelo Log de auditoria.'))return;
+  if(!confirm('Excluir o pedido de '+vdRotulo(p)+'?\n\nO pedido ficará oculto mas poderá ser restaurado pelo Log de auditoria.'))return;
   const respExc2=await fetch('/api/pedidos-vendas/status',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,tipo:'excluir'})});
   const jExc2=await respExc2.json().catch(()=>({}));
   if(!respExc2.ok||!jExc2.ok){toast('Erro ao excluir pedido','error');return}
-  auditLog('excluir','Pedido excluído · '+p.cliente_nome,'id:'+id+' · Coordenador: '+p.coordenador+' · '+MESES[p.mes]+'/'+p.ano+' · '+(p.total_caixas||0)+' cx',id);
+  auditLog('excluir','Pedido excluído · '+vdRotulo(p),'id:'+id+' · Coordenador: '+p.coordenador+' · '+MESES[p.mes]+'/'+p.ano+' · '+(p.total_caixas||0)+' cx',id);
   toast('Pedido excluído','ok');
   await vdCarregar();
 }
@@ -8422,7 +8423,7 @@ async function relExportarExcel(aba){
       const total=forecast?Number(p.total_caixas||0):aba==='faturado'?x.faturadoCx:x.pedidoCx;
       const status=forecast?(p.probabilidade||'—'):x.status==='faturado'?'Faturado':x.status==='entregue'?'Entregue':x.status==='parcial'?'Parcial':'Pendente';
       const mi=forecast?relMesForecast(p):relMesPedido(p),anoP=forecast?(p.forecast_ano??p.ano):p.ano;
-      row.values=[i+1,p.cliente_nome||'',(MESES[mi]||'—')+(anoP?'/'+anoP:''),p.cliente_uf||'',p.coordenador||'',tipo==='off'?'OFF':'IN',...(forecast?[]:[relOrigemNome(p.origem)||'Fábrica']),...qs.map(q=>q||0),total,status];
+      row.values=[p.numero||i+1,p.cliente_nome||'',(MESES[mi]||'—')+(anoP?'/'+anoP:''),p.cliente_uf||'',p.coordenador||'',tipo==='off'?'OFF':'IN',...(forecast?[]:[relOrigemNome(p.origem)||'Fábrica']),...qs.map(q=>q||0),total,status];
       const ct=row.getCell(6);ct.alignment={horizontal:'center'};ct.font={bold:true,color:{argb:tipo==='off'?'FF92400E':'FF166534'}};ct.fill={type:'pattern',pattern:'solid',fgColor:{argb:tipo==='off'?'FFFEF3C7':'FFDCFCE7'}};
       for(let c=c0;c<=cT;c++)row.getCell(c).numFmt='#,##0;-#,##0;"–"';
     });
@@ -9071,7 +9072,7 @@ function relRenderAdicionar(q){
     const x=vdResumoPedido(p);
     const marcado=relSelecionados.has(p.id);
     return`<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 8px;border-top:1px solid var(--border);font-size:12px">
-      <div style="min-width:0;font-weight:600">${vdEsc(p.cliente_nome)} <span style="color:var(--muted);font-weight:400">· ${vdEsc(p.coordenador)} · ${MESES[p.mes]?.slice(0,3)||'—'} · ${x.pedidoCx} cx</span></div>
+      <div style="min-width:0;font-weight:600">${vdEsc(vdRotulo(p))} <span style="color:var(--muted);font-weight:400">· ${vdEsc(p.coordenador)} · ${MESES[p.mes]?.slice(0,3)||'—'} · ${x.pedidoCx} cx</span></div>
       <button class="${marcado?'secondary-btn':'primary-btn'}" style="flex:0 0 auto" onclick="relToggleSelAdd('${p.id}',this)">${marcado?'✓ Adicionado':'+ Adicionar'}</button>
     </div>`;
   }).join('');

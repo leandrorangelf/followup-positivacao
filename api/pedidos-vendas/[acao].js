@@ -130,10 +130,10 @@ async function salvar(session, body, res) {
   }
 
   await notificar(['fabiano', 'admin'], 'pedido_criado', 'Novo pedido criado',
-    `${pedBody.cliente_nome || 'Cliente'} · ${pedBody.coordenador || session.user}`, '/vendas').catch(() => {});
+    `${createR.json[0].numero ? `#${createR.json[0].numero} · ` : ''}${pedBody.cliente_nome || 'Cliente'} · ${pedBody.coordenador || session.user}`, '/vendas').catch(() => {});
   if (pedBody.prazo_status === 'pendente') {
     await notificar(['admin', 'vagner', 'diretoria'], 'prazo_solicitado', 'Prazo especial solicitado',
-      `${pedBody.cliente_nome || 'Pedido'} · ${pedBody.prazo_solicitado_dias || '?'} dias`, '/vendas').catch(() => {});
+      `${createR.json[0].numero ? `#${createR.json[0].numero} · ` : ''}${pedBody.cliente_nome || 'Pedido'} · ${pedBody.prazo_solicitado_dias || '?'} dias`, '/vendas').catch(() => {});
   }
 
   let forecastConvertido = false;
