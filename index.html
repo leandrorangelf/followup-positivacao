@@ -6856,7 +6856,7 @@ function gnreRender(){
   const rows=lista.map(p=>{
     const x=vdResumoPedido(p);
     return '<tr>'+
-      '<td>'+vdEsc(p.cliente_nome)+(p.cliente_uf?' · '+vdEsc(p.cliente_uf):'')+'</td>'+
+      '<td>'+(p.numero?vdNum(p)+' · ':'')+vdEsc(p.cliente_nome)+(p.cliente_uf?' · '+vdEsc(p.cliente_uf):'')+'</td>'+
       '<td>'+vdEsc(p.coordenador||'—')+'</td>'+
       '<td>'+MESES[p.mes]+'/'+p.ano+'</td>'+
       '<td>'+vdGnreBadgeHTML(p)+'</td>'+
