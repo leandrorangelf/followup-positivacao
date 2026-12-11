@@ -6728,7 +6728,7 @@ async function gestaoCarregar(){
 function gestaoPendRowHTML(p){
   const x=vdResumoPedido(p),dias=diasParado(p);
   return '<div class="gestao-pend-row" onclick="vdAbrirDet(\''+p.id+'\')">'+
-    '<div class="gestao-pend-cli">'+vdEsc(p.cliente_nome)+'</div>'+
+    '<div class="gestao-pend-cli">'+(p.numero?vdNum(p)+' · ':'')+vdEsc(p.cliente_nome)+'</div>'+
     '<div class="gestao-pend-dias">'+(dias!==null?'há '+dias+' dia'+(dias===1?'':'s'):'—')+' · '+x.saldoCx+' cx saldo</div>'+
   '</div>';
 }
