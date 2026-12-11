@@ -5681,6 +5681,7 @@ function vdExportarPedidoPDF(){
   doc.setDrawColor(220);doc.line(40,72,pageW-40,72);
 
   const info=[
+    ...(p.numero?[['Pedido',vdNum(p)]]:[]),
     ['Cliente',p.cliente_nome+(p.cliente_uf?' ('+p.cliente_uf+')':'')],
     ['Coordenador',p.coordenador||'—'],
     ['Competência',MESES[p.mes]+'/'+p.ano],
