@@ -6159,7 +6159,7 @@ async function vdExportarPDF(){
     return '<label style="display:flex;align-items:flex-start;gap:10px;padding:10px 4px;border-bottom:1px solid var(--border);cursor:pointer">'+
       '<input type="checkbox" id="pdf-chk-'+p.id+'" style="margin-top:2px;width:18px;height:18px;flex-shrink:0" checked>'+
       '<span style="flex:1;font-size:13px">'+
-        '<strong>'+vdEsc(p.cliente_nome)+(p.cliente_uf?' ('+vdEsc(p.cliente_uf)+')':'')+'</strong>'+
+        '<strong>'+(p.numero?vdNum(p)+' · ':'')+vdEsc(p.cliente_nome)+(p.cliente_uf?' ('+vdEsc(p.cliente_uf)+')':'')+'</strong>'+
         '<span style="color:var(--muted);margin-left:6px">'+vdEsc(p.coordenador)+'</span><br>'+
         '<span style="color:var(--muted)">'+vdEsc(comp)+' · '+x.saldoCx+' cx saldo · '+vdEsc(gnreSt)+'</span>'+
       '</span></label>';
