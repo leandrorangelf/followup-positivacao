@@ -5729,7 +5729,7 @@ function vdExportarPedidoPDF(){
     const txt=doc.splitTextToSize('Observação: '+p.observacao,pageW-80);
     doc.text(txt,40,y);
   }
-  const arquivo='Pedido_'+String(p.cliente_nome||'cliente').replace(/[^a-zA-Z0-9]+/g,'_')+'_'+MESES[p.mes]+'_'+p.ano+'.pdf';
+  const arquivo='Pedido_'+(p.numero?p.numero+'_':'')+String(p.cliente_nome||'cliente').replace(/[^a-zA-Z0-9]+/g,'_')+'_'+MESES[p.mes]+'_'+p.ano+'.pdf';
   doc.save(arquivo);
   toast('PDF do pedido gerado','ok');
 }
