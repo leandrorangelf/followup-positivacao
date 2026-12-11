@@ -5083,6 +5083,7 @@ function vdRenderKanban(){
   ).join('')+'</div>';
 }
 
+const vdNum=p=>p&&p.numero?'#'+p.numero:'';
 function vdCardHTML(p,grupo){
   const x=vdResumoPedido(p),cx=x.pedidoCx;
   const prazo=vdPrazoLabel(p);
