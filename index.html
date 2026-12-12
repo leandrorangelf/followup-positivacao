@@ -5891,7 +5891,7 @@ async function vdReverterFaturamento(id){
     if(!respRev.ok||!jRev.ok){toast('Erro ao reverter faturamento','error');return}
     if(!jRev.pedidoOk){toast('Erro ao atualizar o pedido','error')}
     else toast(jRev.zerouTudo?'Faturamento zerado (sem histórico de etapas)':jRev.restante>0?'Última etapa revertida — ainda há '+jRev.restante+' etapa(s) anterior(es)':'Última etapa revertida','ok');
-    auditLog('reverter_faturamento','Reversão de faturamento · '+vdRotulo(p),'Coordenador: '+p.coordenador+' · '+(jRev.zerouTudo?'zerado (sem histórico)':'revertida a última etapa, restam '+jRev.restante),p.id);
+    auditLog('reverter_faturamento','Reversão de faturamento · '+p.cliente_nome,'Coordenador: '+p.coordenador+' · '+(jRev.zerouTudo?'zerado (sem histórico)':'revertida a última etapa, restam '+jRev.restante),p.id);
     await vdCarregar();
   }catch(e){toast('Erro ao reverter faturamento','error');}
 }
