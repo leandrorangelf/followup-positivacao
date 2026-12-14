@@ -1,3 +1,6 @@
 .vercel
 .worktrees/
 node_modules
+# backup do Supabase: chave e dados NUNCA no repositório (ele é público)
+.env.backup
+backups/
