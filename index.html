@@ -1065,6 +1065,26 @@ h1,h2,h3,.panel-title,.dash-command h1{color:#0b1b33;font-weight:700;letter-spac
   body.cr-imprimindo .cr-tabela th,body.cr-imprimindo .cr-tabela td{position:static;padding:4px 5px;white-space:normal}
   body.cr-imprimindo .cr-tot b{font-size:15px}body.cr-imprimindo .cr-tot{flex-basis:110px}
 }
+.cl-chips{display:flex;gap:6px;padding:0 30px 10px;max-width:1540px;margin:0 auto}
+.cl-chip{padding:5px 14px;border:1px solid var(--border);border-radius:var(--r-pill);background:var(--card);color:var(--muted);font-size:13px;cursor:pointer}
+.cl-chip.on{background:var(--purple-soft);color:var(--purple);border-color:var(--purple);font-weight:700}
+.cl-wrap{overflow-x:auto;padding:0 30px}
+.cl-t{width:100%;border-collapse:collapse;font-size:13px;background:var(--card);border:1px solid var(--border)}
+.cl-t th{text-align:left;font-size:11px;text-transform:uppercase;color:var(--muted);padding:9px 10px;border-bottom:1px solid var(--border);background:var(--soft);white-space:nowrap}
+.cl-t td{padding:9px 10px;border-bottom:1px solid var(--border);white-space:nowrap}
+.cl-t .n{text-align:right}
+.cl-r{cursor:pointer}.cl-r:hover td{background:var(--soft)}.cl-r.inativo td{opacity:.65}
+.cl-b{font-size:11px;padding:2px 8px;border-radius:var(--r-pill)}.cl-b.at{background:var(--green-bg);color:var(--green)}.cl-b.in{background:var(--gray-bg);color:var(--gray)}
+.cl-det td{background:var(--soft);white-space:normal;padding:14px 16px}
+.cl-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:10px}
+.cl-m{background:var(--card);border:1px solid var(--border);border-radius:var(--r-sm);padding:8px 10px}.cl-m small{display:block;font-size:11px;color:var(--muted)}.cl-m b{font-size:16px}
+.cl-s{font-size:11px;text-transform:uppercase;color:var(--muted);margin:12px 0 4px}
+.cl-bars{display:flex;align-items:flex-end;gap:4px;height:70px}.cl-bars div{flex:1;background:var(--accent);border-radius:2px 2px 0 0}
+.cl-lb{display:flex;gap:4px;font-size:11px;color:var(--muted)}.cl-lb span{flex:1;text-align:center}
+.cl-sk{display:flex;align-items:center;gap:8px;font-size:12px;margin:3px 0}.cl-sk span:first-child{width:46px;font-weight:700}.cl-sk i{height:8px;background:var(--accent);border-radius:2px;display:block}
+.cl-pd{font-size:12px;border-collapse:collapse}.cl-pd td{padding:4px 12px 4px 0;border:0}.cl-pd .n{text-align:right}
+.cl-vazio{font-size:12px;color:var(--muted)}
+.cl-acoes{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}
 </style>
 </head>
 <body>
@@ -3523,7 +3543,7 @@ async function irCli(){
   show('s-cli');
   renderNav('nav-cli','cli');
   g('cli-list').innerHTML='<div class="loading">Carregando...</div>';
-  await carregarClientes();
+  await Promise.all([carregarClientes(),cliCarregarPedidos()]);
   // garante que cliCoordAtual é válido
   if(!COORD_KEYS.includes(cliCoordAtual)) cliCoordAtual=COORD_KEYS[0];
   renderCliCoordTabs();
@@ -4071,8 +4091,12 @@ renderCliCoordTabs=function(){
       <option value="todos" ${cliOwnerFilter==='todos'?'selected':''}>Todos os responsáveis</option>
       ${CLI_OWNER_KEYS.map(c=>`<option value="${c}" ${cliOwnerFilter===c?'selected':''}>${c}</option>`).join('')}
     </select>
+    <select class="client-filter" style="min-width:90px" aria-label="Ano" onchange="cliAno=parseInt(this.value);cliCarregarPedidos().then(renderCliList)">
+      ${[anoAtual+1,anoAtual,anoAtual-1,anoAtual-2].filter(y=>y>=2025).map(y=>`<option value="${y}" ${cliAno===y?'selected':''}>${y}</option>`).join('')}
+    </select>
     <span class="client-count">${total} clientes cadastrados</span>
-  </div>`;
+  </div>
+  <div class="cl-chips">${[['ativo','Ativos'],['inativo','Inativos'],['todos','Todos']].map(([k,l])=>`<button class="cl-chip ${cliStatusFiltro===k?'on':''}" onclick="cliStatusFiltro='${k}';renderCliCoordTabs();renderCliList()">${l} <span>${cliContagem(k)}</span></button>`).join('')}</div>`;
   if(g('cli-add-owner')){
     const atual=g('cli-add-owner').value;
     g('cli-add-owner').innerHTML='<option value="">Responsável...</option>'+CLI_OWNER_KEYS.map(c=>`<option value="${c}">${c}</option>`).join('');
@@ -4151,20 +4175,55 @@ async function alterarProprietario(id,select){
   await carregarClientes();renderCliCoordTabs();renderCliList();pedidosCarregados=false;toast('Responsável atualizado','ok');
 }
 
-renderCliList=function(){
+let cliStatusFiltro='ativo',cliAno=anoAtual,cliPedidos=[],cliAbertos=new Set();
+const cliAtivoNoMes=c=>c.ativo_desde<=mesAtual&&c.inativo_desde>mesAtual;
+function cliBase(){
   const busca=cliSearchTerm.trim().toLocaleUpperCase('pt-BR');
-  const todos=CLI_OWNER_KEYS.flatMap(coordenador=>(clientesDB[coordenador]||[]).map(cliente=>({cliente,coordenador})))
-    .filter(item=>(cliOwnerFilter==='todos'||item.coordenador===cliOwnerFilter)&&(!busca||item.cliente.nome.toLocaleUpperCase('pt-BR').includes(busca)))
+  return CLI_OWNER_KEYS.flatMap(coordenador=>(clientesDB[coordenador]||[]).map(cliente=>({cliente,coordenador})))
+    .filter(i=>(cliOwnerFilter==='todos'||i.coordenador===cliOwnerFilter)&&(!busca||i.cliente.nome.toLocaleUpperCase('pt-BR').includes(busca)));
+}
+function cliContagem(k){return cliBase().filter(i=>k==='todos'||(k==='ativo')===cliAtivoNoMes(i.cliente)).length;}
+async function cliCarregarPedidos(){
+  const d=await sb(`/rest/v1/pedidos_vendas?ano=eq.${cliAno}&deleted_at=is.null&select=*,pedidos_vendas_itens(*)&limit=20000`,{ret:true});
+  cliPedidos=Array.isArray(d)?d.filter(dashPedidoValido):[];
+}
+function cliStats(nome){
+  const ps=cliPedidos.filter(p=>p.cliente_nome===nome).sort((a,b)=>String(b.created_at||'').localeCompare(String(a.created_at||'')));
+  const ev=Array(12).fill(0),sku={};let cx=0;
+  ps.forEach(p=>{
+    const q=vdResumoPedido(p).pedidoCx;cx+=q;
+    if(p.mes>=0&&p.mes<=11)ev[p.mes]+=q;
+    (p.pedidos_vendas_itens||[]).forEach(i=>{const k=i.sku;sku[k]=(sku[k]||0)+Number(i.qty_caixas||0);});
+  });
+  const datas=ps.map(p=>new Date(p.created_at).getTime()).filter(Boolean).sort((a,b)=>a-b);
+  const intervalo=datas.length>1?Math.round((datas[datas.length-1]-datas[0])/(datas.length-1)/864e5):null;
+  return{ps,ev,sku,cx,n:ps.length,ult:ps[0]?.created_at,intervalo};
+}
+const cliFmtData=iso=>iso?new Date(iso).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'}):'—';
+function cliDetalheHTML(c,coordenador,s){
+  const meses=cliAno===anoAtual?mesAtual+1:12;
+  const mx=Math.max(1,...s.ev),totSku=Object.values(s.sku).reduce((a,b)=>a+b,0)||1,mxSku=Math.max(1,...Object.values(s.sku));
+  const m=(l,v)=>`<div class="cl-m"><small>${l}</small><b>${v}</b></div>`;
+  const skus=Object.entries(s.sku).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="cl-sk"><span>${vdEsc(VD_SKU_LABELS[k]||k)}</span><i style="width:${Math.round(v/mxSku*160)+2}px"></i><span>${relFmt(v)} cx · ${Math.round(v/totSku*100)}%</span></div>`).join('')||'<div class="cl-vazio">Sem compras em '+cliAno+'.</div>';
+  const peds=s.ps.slice(0,8).map(p=>{const x=vdResumoPedido(p);return`<tr><td>${vdEsc(vdNum(p)||'—')}</td><td>${cliFmtData(p.created_at)}</td><td>${vdEsc(x.status)}</td><td class="n">${relFmt(x.pedidoCx)} cx</td><td class="n">${relFmt(x.faturadoCx)} fat.</td></tr>`;}).join('');
+  return `<div class="cl-g">${m('Total '+cliAno,relFmt(s.cx)+' cx')}${m('Média por pedido',s.n?relFmt(Math.round(s.cx/s.n))+' cx':'—')}${m('Média por mês',relFmt(Math.round(s.cx/meses))+' cx')}${m('Meses com compra',s.ev.filter(v=>v>0).length+' de '+meses)}${m('Intervalo entre pedidos',s.intervalo!==null?s.intervalo+' dias':'—')}</div>
+  <div class="cl-s">Evolutivo mensal (cx)</div><div class="cl-bars">${s.ev.map((v,i)=>`<div title="${MESES[i]}: ${v} cx" style="height:${v?Math.max(4,Math.round(v/mx*100)):2}%"></div>`).join('')}</div><div class="cl-lb">${MESES.map(x=>`<span>${vdEsc(x.slice(0,3))}</span>`).join('')}</div>
+  <div class="cl-s">SKUs comprados</div>${skus}
+  <div class="cl-s">Últimos pedidos</div>${peds?`<table class="cl-pd">${peds}</table>`:'<div class="cl-vazio">Nenhum pedido.</div>'}
+  <div class="cl-acoes"><label class="client-owner"><span class="client-owner-label">Responsável</span><select class="client-owner-select" aria-label="Responsável por ${vdEsc(c.nome)}" onchange="alterarProprietario('${c.id}',this)">${CLI_OWNER_KEYS.map(n=>`<option value="${n}" ${n===coordenador?'selected':''}>${n}</option>`).join('')}</select></label>
+  <button class="client-edit" onclick="editarCliente('${c.id}')">Editar</button><button class="client-edit" onclick="abrirToggle('${c.id}',${cliAtivoNoMes(c)})">${cliAtivoNoMes(c)?'Inativar':'Reativar'}</button><button class="client-edit client-delete" onclick="excluirCliente('${c.id}')">Excluir</button></div>`;
+}
+function cliToggleLinha(id){cliAbertos.has(id)?cliAbertos.delete(id):cliAbertos.add(id);renderCliList();}
+renderCliList=function(){
+  const todos=cliBase().filter(i=>cliStatusFiltro==='todos'||(cliStatusFiltro==='ativo')===cliAtivoNoMes(i.cliente))
     .sort((a,b)=>a.cliente.nome.localeCompare(b.cliente.nome,'pt-BR'));
-  g('cli-list').innerHTML=todos.map(({cliente:c,coordenador})=>{
-    const ativoNesteMes=c.ativo_desde<=mesAtual&&c.inativo_desde>mesAtual;
-    const statusLabel=ativoNesteMes?`Ativo desde ${MESES[c.ativo_desde]||'início'}`:`Inativo desde ${MESES[c.inativo_desde]||'?'}`;
-    return `<div class="cli-item ${ativoNesteMes?'':'inativo'}">
-      <div class="cli-nome"><strong>${c.nome}</strong><div style="font-size:11px;color:var(--muted);margin-top:3px">${statusLabel}</div></div>
-      <label class="client-owner"><span class="client-owner-label">Responsável</span><select class="client-owner-select" aria-label="Responsável por ${c.nome}" onchange="alterarProprietario('${c.id}',this)">${CLI_OWNER_KEYS.map(nome=>`<option value="${nome}" ${nome===coordenador?'selected':''}>${nome}</option>`).join('')}</select></label>
-      <div class="cli-actions"><button class="client-edit" onclick="editarCliente('${c.id}')">Editar</button><button class="client-edit" onclick="abrirToggle('${c.id}',${ativoNesteMes})">${ativoNesteMes?'Inativar':'Reativar'}</button><button class="client-edit client-delete" onclick="excluirCliente('${c.id}')">Excluir</button></div>
-    </div>`;
-  }).join('')||'<div class="empty">Nenhum cliente encontrado.</div>';
+  const linhas=todos.map(({cliente:c,coordenador})=>{
+    const at=cliAtivoNoMes(c),s=cliStats(c.nome),aberto=cliAbertos.has(c.id);
+    const status=at?`Ativo desde ${MESES[c.ativo_desde]||'início'}`:`Inativo desde ${MESES[c.inativo_desde]||'?'}`;
+    return `<tr class="cl-r ${at?'':'inativo'}" onclick="cliToggleLinha('${c.id}')"><td>${aberto?'▾':'▸'} <strong>${vdEsc(c.nome)}</strong></td><td>${vdEsc(c.uf||'—')}</td><td>${vdEsc(coordenador)}</td><td><span class="cl-b ${at?'at':'in'}">${status}</span></td><td class="n">${s.n}</td><td class="n">${relFmt(s.cx)}</td><td class="n">${s.n?relFmt(Math.round(s.cx/s.n)):'—'}</td><td>${cliFmtData(s.ult)}</td></tr>`+
+      (aberto?`<tr class="cl-det"><td colspan="8">${cliDetalheHTML(c,coordenador,s)}</td></tr>`:'');
+  }).join('');
+  g('cli-list').innerHTML=linhas?`<div class="cl-wrap"><table class="cl-t"><thead><tr><th>Cliente</th><th>UF</th><th>Responsável</th><th>Status</th><th class="n">Pedidos ${cliAno}</th><th class="n">Caixas</th><th class="n">Média/ped.</th><th>Últ. pedido</th></tr></thead><tbody>${linhas}</tbody></table></div>`:'<div class="empty">Nenhum cliente encontrado.</div>';
   updateSideNav('cli');
 };
 
