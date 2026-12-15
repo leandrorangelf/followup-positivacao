@@ -2802,10 +2802,13 @@ function coordRow(coord,listaTodoMes){
   const comPedido=ativos.filter(c=>totCliD(d,c.nome)>0).length;
   const pendentesLista=ativos.filter(c=>totCliD(d,c.nome)===0);
   const pctMeta=meta?Math.round(volume/meta*100):0;
-  return {coord,d,fixo,meta,volume,volumeComis:volumeComisF+volumeComisD,volumeComisF,volumeComisD,
+  const row={coord,d,fixo,meta,volume,volumeComis:volumeComisF+volumeComisD,volumeComisF,volumeComisD,
     ativos,comPedido,pendentes:pendentesLista,
     pctPos:ativos.length?Math.round(comPedido/ativos.length*100):0,
     pctMeta,valor:fixo?0:premValorCoord(pctMeta)};
+  // a partir de out/2026: mesma tabela dos gestores, sobre a meta e a base de clientes do próprio coordenador
+  if(!fixo&&premGestorNovoRegime()){row.gc=premGestorCalc([row],volume,meta);row.valor=row.gc.valor;}
+  return row;
 }
 
 async function carregarPremiacao(){
