@@ -2843,6 +2843,12 @@ function premCardHTML(r){
   const faixasHTML=faixasLista.slice().reverse().map(f=>`<span class="prem-faixa${faixaAtiva===f.pct?' ativa':''}">${f.pct}%</span>`).join('');
   const proxHTML=prox?`<div class="prem-prox">Faltam <strong>${prox.faltaCx.toLocaleString('pt-BR')} cx</strong> para ${prox.pct}% → ${fmtR(prox.valor)}</div>`
     :`<div class="prem-prox" style="color:#16a34a;display:flex;align-items:center;gap:5px">${icon('check',13)} Faixa máxima atingida</div>`;
+  const bLinha=(ok,rot,info,val)=>`<div style="display:flex;justify-content:space-between;gap:8px;margin-top:3px"><span>${ok?'✓':'○'} ${rot} <span style="opacity:.7">(${info})</span></span><strong>${fmtR(val)}</strong></div>`;
+  const bonusHTML=gc?`<div style="font-size:11px;color:var(--muted);margin-top:8px;border-top:1px solid var(--border);padding-top:6px">
+    ${bLinha(gc.valorVolume>0,'Volume',r.pctMeta+'% da meta',gc.valorVolume)}
+    ${bLinha(gc.bonusTopSku>0,'Top SKU',Math.round(gc.pctTop)+'% dos clientes · meta '+PREM_GESTOR_MIN_PCT_CLIENTES+'%',gc.bonusTopSku)}
+    ${bLinha(gc.bonusPos>0,'Positivação',gc.positivados+'/'+gc.base+' clientes · '+Math.round(gc.pctPos)+'%',gc.bonusPos)}
+  </div>`:'';
   const breakdownHTML=r.volumeComisD>0?`<div style="font-size:11px;color:var(--muted);margin-top:6px;background:rgba(59,63,216,.06);border-radius:var(--r-sm);padding:5px 8px">
       <div style="display:flex;justify-content:space-between;align-items:center"><span style="display:flex;align-items:center;gap:4px">${icon('factory',13)} Fábrica</span><strong>${r.volumeComisF.toLocaleString('pt-BR')} cx</strong></div>
       <div style="display:flex;justify-content:space-between;align-items:center;margin-top:2px"><span style="display:flex;align-items:center;gap:4px">${icon('truck',13)} Distribuidoras</span><strong>${r.volumeComisD.toLocaleString('pt-BR')} cx</strong></div>
