@@ -8094,15 +8094,18 @@ async function relRenderVolume(){
   if(!anos.length){el.innerHTML='<div class="empty">Nenhum pedido encontrado.</div>';return;}
   const ped={},fat={};
   anos.forEach(a=>{ped[a]=Array(12).fill(0);fat[a]=Array(12).fill(0);});
+  // 'todos': uma linha por SKU em cada ano (ps/fs[ano][sku][mes])
+  const ps={},fs={};
+  anos.forEach(a=>{ps[a]={};fs[a]={};VD_SKUS.forEach(s=>{ps[a][s]=Array(12).fill(0);fs[a][s]=Array(12).fill(0);});});
   lista.forEach(p=>{
     const a=Number(p.ano),m=Number(p.mes);
     if(!ped[a]||!(m>=0&&m<=11))return;
-    if(relVolSku==='todos'){const x=vdResumoPedido(p);ped[a][m]+=x.pedidoCx;fat[a][m]+=x.faturadoCx||0;return;}
     const dist=vdEhDistribuidora(p);
     (p.pedidos_vendas_itens||[]).forEach(i=>{
-      if(i.sku!==relVolSku)return;
-      const q=Number(i.qty_caixas||0);
-      ped[a][m]+=q;fat[a][m]+=dist?q:Math.min(q,Number(i.qty_faturada||0));
+      if(relVolSku!=='todos'&&i.sku!==relVolSku)return;
+      const q=Number(i.qty_caixas||0),f=dist?q:Math.min(q,Number(i.qty_faturada||0));
+      if(relVolSku!=='todos'){ped[a][m]+=q;fat[a][m]+=f;}
+      else if(ps[a][i.sku]){ps[a][i.sku][m]+=q;fs[a][i.sku][m]+=f;}
     });
   });
   const soma=v=>v.reduce((s,n)=>s+n,0);
@@ -8117,7 +8120,13 @@ async function relRenderVolume(){
         return`<tr style="border-top:1px solid var(--border)"><td style="padding:7px 10px;font-weight:700">${a}</td>${dados[a].map(n=>`<td style="text-align:center;padding:7px 5px">${n?relFmt(n):'—'}</td>`).join('')}<td style="text-align:center;padding:7px 10px;font-weight:700">${relFmt(t)}</td><td style="text-align:center;padding:7px 10px;font-weight:700;color:${v===null?'var(--muted)':v>=0?'var(--success)':'var(--danger)'}">${v===null?'—':(v>=0?'▲ ':'▼ ')+Math.abs(v).toFixed(1)+'%'}</td></tr>`;
       }).join('')}</tbody></table></div></div>`;
   const skuSel=`<div style="margin-bottom:12px;display:flex;align-items:center;gap:8px"><span style="font-size:12px;font-weight:600">SKU:</span><select class="client-filter" style="min-width:200px" onchange="relVolSku=this.value;relRenderVolume()"><option value="todos">Todos os SKUs</option>${VD_SKUS.map(s=>`<option value="${s}"${s===relVolSku?' selected':''}>${vdEsc(VD_SKU_LABELS[s]||s)} — ${vdEsc(VD_SKU_FULL[s]||'')}</option>`).join('')}</select></div>`;
-  el.innerHTML=skuSel+tabela('Caixas pedidas por mês (cx)',ped)+tabela('Caixas faturadas por mês (cx)',fat)+
+  const tabelaSku=(titulo,dados)=>anos.map(a=>{
+    const tot=Array(12).fill(0);
+    const linhas=VD_SKUS.map(s=>{dados[a][s].forEach((n,i)=>tot[i]+=n);const t=soma(dados[a][s]);
+      return`<tr style="border-top:1px solid var(--border)"><td style="padding:7px 10px;font-weight:700">${vdEsc(VD_SKU_LABELS[s]||s)} <span style="font-weight:400;color:var(--muted);font-size:11px">${vdEsc(VD_SKU_FULL[s]||'')}</span></td>${dados[a][s].map(n=>`<td style="text-align:center;padding:7px 5px">${n?relFmt(n):'—'}</td>`).join('')}<td style="text-align:center;padding:7px 10px;font-weight:700">${relFmt(t)}</td></tr>`;}).join('');
+    return`<div style="background:var(--card);border-radius:var(--r-md);padding:16px;margin-bottom:16px;box-shadow:var(--shadow-sm)"><div style="font-size:13px;font-weight:700;margin-bottom:10px">${titulo} — ${a}</div><div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:12px"><thead><tr style="background:var(--soft);color:var(--muted);font-size:11px;text-transform:uppercase"><th style="text-align:left;padding:8px 10px">SKU</th>${MESES.map(m=>`<th style="text-align:center;padding:8px 5px">${vdEsc(m.slice(0,3))}</th>`).join('')}<th style="text-align:center;padding:8px 10px">Total</th></tr></thead><tbody>${linhas}<tr style="border-top:2px solid var(--text);background:var(--soft);font-weight:700"><td style="padding:8px 10px">TOTAL</td>${tot.map(n=>`<td style="text-align:center;padding:8px 5px">${n?relFmt(n):'—'}</td>`).join('')}<td style="text-align:center;padding:8px 10px">${relFmt(soma(tot))}</td></tr></tbody></table></div></div>`;}).join('');
+  const corpo=relVolSku==='todos'?tabelaSku('Caixas pedidas (cx)',ps)+tabelaSku('Caixas faturadas (cx)',fs):tabela('Caixas pedidas por mês (cx)',ped)+tabela('Caixas faturadas por mês (cx)',fat);
+  el.innerHTML=skuSel+corpo+
     '<div style="font-size:11px;color:var(--muted)">Todos os anos, independente do filtro de mês/ano acima. Respeita coordenador, origem e tipo (in/off).</div>';
 }
 
