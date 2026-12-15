@@ -2880,7 +2880,7 @@ function renderPremiacaoContent(rows,isGestor,volumeDiretoria){
       const linha=(rot,ok,val,info)=>`<div style="display:flex;justify-content:space-between;gap:10px;margin-top:3px"><span>${ok?'✓':'○'} ${rot} <span style="color:#a5b4fc">(${info})</span></span><strong>${fmtR(val)}</strong></div>`;
       detalheHTML=`<div style="font-size:12px;color:#c7d2fe;margin-top:10px;border-top:1px solid rgba(165,180,252,.25);padding-top:8px">
         ${linha('Volume total',gc.valorVolume>0,gc.valorVolume,pctEquipe+'% da meta · máx R$ 5.000')}
-        ${linha('Top SKU ('+PREM_GESTOR_TOP_SKU+')',gc.bonusTopSku>0,gc.bonusTopSku,Math.round(gc.pctTop)+'% dos clientes · meta '+PREM_GESTOR_MIN_PCT_CLIENTES+'%')}
+        ${linha('Top SKU (Gudang + Cretec)',gc.bonusTopSku>0,gc.bonusTopSku,Math.round(gc.pctTop)+'% dos clientes · meta '+PREM_GESTOR_MIN_PCT_CLIENTES+'%')}
         ${linha('Positivação total',gc.bonusPos>0,gc.bonusPos,gc.positivados+'/'+gc.base+' clientes · '+Math.round(gc.pctPos)+'% · meta '+PREM_GESTOR_MIN_PCT_CLIENTES+'%')}
       </div>`;
     }else{
