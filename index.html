@@ -7908,6 +7908,7 @@ async function evcExportarPdf(){
 async function relCarregar(){
   if(relCarregando)return;
   relCarregando=true;
+  relVolDados=null;
   g('rel-content').innerHTML='<div class="loading">Carregando relatórios...</div>';
   try{
     const filtroCoord=(!isAdmin&&!isDiretoria&&user!=='vagner')?`coordenador=eq.${encodeURIComponent(coordAtual)}&`:'';
