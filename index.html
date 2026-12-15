@@ -4432,13 +4432,13 @@ function premGestorCalc(rows,volumeTotal){
   if(!novo)return{novo,metaEquipe,pct,valor:premValorGestor(pct),valorVolume:premValorGestor(pct),bonusTopSku:0,bonusPos:0};
   const faixa=PREM_GESTOR_FAIXAS.find(f=>pctReal>=f.pct);
   const valorVolume=faixa?faixa.valor:0;
-  const sk=PREM_GESTOR_TOP_SKU.toLowerCase();
+  const sks=PREM_GESTOR_TOP_SKUS.map(s=>s.toLowerCase());
   let base=0,positivados=0,comTopSku=0;
   (rows||[]).forEach(r=>{
     r.ativos.forEach(c=>{
       base++;
       if(totCliD(r.d,c.nome)>0)positivados++;
-      if(((r.d[c.nome]||{})[sk]||0)>0)comTopSku++;
+      if(sks.some(sk=>((r.d[c.nome]||{})[sk]||0)>0))comTopSku++;
     });
   });
   const pctPos=base?comPedidoPct(positivados,base):0,pctTop=base?comPedidoPct(comTopSku,base):0;
