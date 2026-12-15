@@ -3298,7 +3298,7 @@ async function carregarClientes(){
   const data=await sb('/rest/v1/clientes?select=*&order=nome',{ret:true});
   clientesDB={};
   CLI_OWNER_KEYS.forEach(c=>{clientesDB[c]=[];});
-  if(Array.isArray(data))data.forEach(r=>{if(clientesDB[r.coordenador])clientesDB[r.coordenador].push({nome:r.nome,ativo:r.ativo,id:r.id,ativo_desde:r.ativo_desde||0,inativo_desde:r.inativo_desde||13,uf:r.uf||null,origem_padrao:r.origem_padrao||null,obs_venda:r.obs_venda||null,def_skus:r.def_skus||null,def_prazo:r.def_prazo||null,def_p1:r.def_p1||null,def_p2:r.def_p2||null,def_p3:r.def_p3||null,def_tipo:r.def_tipo||null});});
+  if(Array.isArray(data))data.forEach(r=>{if(clientesDB[r.coordenador])clientesDB[r.coordenador].push({nome:r.nome,ativo:r.ativo,id:r.id,ativo_desde:r.ativo_desde??0,inativo_desde:r.inativo_desde??13,uf:r.uf||null,origem_padrao:r.origem_padrao||null,obs_venda:r.obs_venda||null,def_skus:r.def_skus||null,def_prazo:r.def_prazo||null,def_p1:r.def_p1||null,def_p2:r.def_p2||null,def_p3:r.def_p3||null,def_tipo:r.def_tipo||null});});
 }
 
 function clientesAtivos(coord){
@@ -4094,7 +4094,7 @@ renderCliCoordTabs=function(){
     <select class="client-filter" style="min-width:90px" aria-label="Ano" onchange="cliAno=parseInt(this.value);cliCarregarPedidos().then(renderCliList)">
       ${[anoAtual+1,anoAtual,anoAtual-1,anoAtual-2].filter(y=>y>=2025).map(y=>`<option value="${y}" ${cliAno===y?'selected':''}>${y}</option>`).join('')}
     </select>
-    <span class="client-count">${total} clientes cadastrados</span>
+    <span class="client-count">${cliContagemGeral()} clientes ativos · ${total} cadastrados</span>
   </div>
   <div class="cl-chips">${[['ativo','Ativos'],['inativo','Inativos'],['todos','Todos']].map(([k,l])=>`<button class="cl-chip ${cliStatusFiltro===k?'on':''}" onclick="cliStatusFiltro='${k}';renderCliCoordTabs();renderCliList()">${l} <span>${cliContagem(k)}</span></button>`).join('')}</div>`;
   if(g('cli-add-owner')){
@@ -4182,6 +4182,7 @@ function cliBase(){
   return CLI_OWNER_KEYS.flatMap(coordenador=>(clientesDB[coordenador]||[]).map(cliente=>({cliente,coordenador})))
     .filter(i=>(cliOwnerFilter==='todos'||i.coordenador===cliOwnerFilter)&&(!busca||i.cliente.nome.toLocaleUpperCase('pt-BR').includes(busca)));
 }
+function cliContagemGeral(){return CLI_OWNER_KEYS.reduce((s,c)=>s+(clientesDB[c]||[]).filter(cliAtivoNoMes).length,0);}
 function cliContagem(k){return cliBase().filter(i=>k==='todos'||(k==='ativo')===cliAtivoNoMes(i.cliente)).length;}
 async function cliCarregarPedidos(){
   const d=await sb(`/rest/v1/pedidos_vendas?ano=eq.${cliAno}&deleted_at=is.null&select=*,pedidos_vendas_itens(*)&limit=20000`,{ret:true});
@@ -9531,7 +9532,7 @@ async function carregarTv(silencioso=false){
     if(!r.ok)throw new Error('status '+r.status);
     const data=await r.json();
     clientesDB={};CLI_OWNER_KEYS.forEach(c=>{clientesDB[c]=[];});
-    (data.clientes||[]).forEach(rr=>{if(clientesDB[rr.coordenador])clientesDB[rr.coordenador].push({nome:rr.nome,ativo:rr.ativo,id:rr.id,ativo_desde:rr.ativo_desde||0,inativo_desde:rr.inativo_desde||13,uf:rr.uf||null,origem_padrao:rr.origem_padrao||null,obs_venda:rr.obs_venda||null,def_skus:rr.def_skus||null,def_prazo:rr.def_prazo||null,def_p1:rr.def_p1||null,def_p2:rr.def_p2||null,def_p3:rr.def_p3||null,def_tipo:rr.def_tipo||null});});
+    (data.clientes||[]).forEach(rr=>{if(clientesDB[rr.coordenador])clientesDB[rr.coordenador].push({nome:rr.nome,ativo:rr.ativo,id:rr.id,ativo_desde:rr.ativo_desde??0,inativo_desde:rr.inativo_desde??13,uf:rr.uf||null,origem_padrao:rr.origem_padrao||null,obs_venda:rr.obs_venda||null,def_skus:rr.def_skus||null,def_prazo:rr.def_prazo||null,def_p1:rr.def_p1||null,def_p2:rr.def_p2||null,def_p3:rr.def_p3||null,def_tipo:rr.def_tipo||null});});
     (data.metas||[]).forEach(rr=>{const coord=rr.coordenador,mes=Number(rr.mes);if(METAS[coord]&&mes>=0&&mes<12)METAS[coord][mes]=Math.max(0,parseInt(rr.meta_cx,10)||0);});
     let vendas=Array.isArray(data.vendas)?data.vendas:[];
     vendas=vendas.filter(dashPedidoValido);
