@@ -4424,12 +4424,13 @@ function premValorGestor(pct){return Math.max(0,Math.round(pct/100*PREM_VALOR_GE
 // (50% da base de clientes comprando). Máximo R$ 6.000. Meses anteriores seguem o proporcional acima.
 const PREM_GESTOR_FAIXAS=[{pct:130,valor:5000},{pct:120,valor:4750},{pct:110,valor:4500},{pct:100,valor:4000},{pct:95,valor:2500},{pct:90,valor:2000},{pct:85,valor:1500},{pct:80,valor:1000}];
 const PREM_GESTOR_META_BASE=1500,PREM_GESTOR_BONUS_TOPSKU=500,PREM_GESTOR_BONUS_POSITIVACAO=500,PREM_GESTOR_MIN_PCT_CLIENTES=50;
-// TODO confirmar: SKU que vale como "TOP SKU" da campanha (chave de VD_SKUS).
-const PREM_GESTOR_TOP_SKU='GR';
+// TOP SKU = os 2 Gudang + os 2 Cretec (chaves de VD_SKUS); cliente conta se comprou qualquer um deles.
+const PREM_GESTOR_TOP_SKUS=['GR','GM','CM','CC'];
 const premGestorNovoRegime=()=>anoAtual>2026||(anoAtual===2026&&mesAtual>=9);
-function premGestorCalc(rows,volumeTotal){
+// metaOverride: BR1/BR2 usam a própria meta (Metas) com a mesma tabela; Leandro/Vagner usam a base de 1.500 cx.
+function premGestorCalc(rows,volumeTotal,metaOverride){
   const novo=premGestorNovoRegime();
-  const metaEquipe=novo?PREM_GESTOR_META_BASE:COORD_KEYS.reduce((s,k)=>s+(METAS[k][mesAtual]||0),0);
+  const metaEquipe=novo?(metaOverride??PREM_GESTOR_META_BASE):COORD_KEYS.reduce((s,k)=>s+(METAS[k][mesAtual]||0),0);
   const pctReal=metaEquipe>0?(volumeTotal||0)/metaEquipe*100:0;
   const pct=Math.round(pctReal);
   if(!novo)return{novo,metaEquipe,pct,valor:premValorGestor(pct),valorVolume:premValorGestor(pct),bonusTopSku:0,bonusPos:0};
