@@ -2836,9 +2836,11 @@ function premCardHTML(r){
   const cls=r.pctMeta>=100?'hit':r.pctMeta>=80?'close':'miss';
   const barW=Math.min(100,Math.round(r.pctMeta/130*100));
   const barColor=r.pctMeta>=130?'#16a34a':r.pctMeta>=120?'var(--purple)':r.pctMeta>=110?'#7c3aed':r.pctMeta>=100?'#3b3fd8':'#d97706';
-  const faixaAtiva=premFaixaAtiva(r.pctMeta);
-  const prox=premProxFaixa(r.pctMeta,r.meta);
-  const faixasHTML=PREM_FAIXAS.slice().reverse().map(f=>`<span class="prem-faixa${faixaAtiva===f.pct?' ativa':''}">${f.pct}%</span>`).join('');
+  const gc=r.gc; // out/2026+: tabela escalonada + Top SKU + positivação
+  const faixasLista=gc?PREM_GESTOR_FAIXAS:PREM_FAIXAS;
+  const faixaAtiva=gc?((faixasLista.find(f=>gc.pctReal>=f.pct)||{}).pct||null):premFaixaAtiva(r.pctMeta);
+  const prox=gc?(gc.proxFaixa?{pct:gc.proxFaixa.pct,valor:gc.proxFaixa.valor,faltaCx:gc.faltaProx}:null):premProxFaixa(r.pctMeta,r.meta);
+  const faixasHTML=faixasLista.slice().reverse().map(f=>`<span class="prem-faixa${faixaAtiva===f.pct?' ativa':''}">${f.pct}%</span>`).join('');
   const proxHTML=prox?`<div class="prem-prox">Faltam <strong>${prox.faltaCx.toLocaleString('pt-BR')} cx</strong> para ${prox.pct}% → ${fmtR(prox.valor)}</div>`
     :`<div class="prem-prox" style="color:#16a34a;display:flex;align-items:center;gap:5px">${icon('check',13)} Faixa máxima atingida</div>`;
   const breakdownHTML=r.volumeComisD>0?`<div style="font-size:11px;color:var(--muted);margin-top:6px;background:rgba(59,63,216,.06);border-radius:var(--r-sm);padding:5px 8px">
