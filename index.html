@@ -2827,8 +2827,6 @@ function coordRow(coord,listaTodoMes){
     ativos,comPedido,pendentes:pendentesLista,
     pctPos:ativos.length?Math.round(comPedido/ativos.length*100):0,
     pctMeta,valor:fixo?0:premValorCoord(pctMeta)};
-  // a partir de out/2026: mesma tabela dos gestores, sobre a meta e a base de clientes do próprio coordenador
-  if(!fixo&&premGestorNovoRegime()){row.gc=premGestorCalc([row],volume,meta);row.valor=row.gc.valor;}
   return row;
 }
 
@@ -2857,19 +2855,18 @@ function premCardHTML(r){
   const cls=r.pctMeta>=100?'hit':r.pctMeta>=80?'close':'miss';
   const barW=Math.min(100,Math.round(r.pctMeta/130*100));
   const barColor=r.pctMeta>=130?'#16a34a':r.pctMeta>=120?'var(--purple)':r.pctMeta>=110?'#7c3aed':r.pctMeta>=100?'#3b3fd8':'#d97706';
-  const gc=r.gc; // out/2026+: tabela escalonada + Top SKU + positivação
-  const faixasLista=gc?PREM_GESTOR_FAIXAS:PREM_FAIXAS;
-  const faixaAtiva=gc?((faixasLista.find(f=>gc.pctReal>=f.pct)||{}).pct||null):premFaixaAtiva(r.pctMeta);
-  const prox=gc?(gc.proxFaixa?{pct:gc.proxFaixa.pct,valor:gc.proxFaixa.valor,faltaCx:gc.faltaProx}:null):premProxFaixa(r.pctMeta,r.meta);
-  const faixasHTML=faixasLista.slice().reverse().map(f=>`<span class="prem-faixa${faixaAtiva===f.pct?' ativa':''}">${f.pct}%</span>`).join('');
+  // out/2026+: BR1+BR2 são uma meta só — o card mostra a carga de cada um; o prêmio está no card da equipe.
+  if(premGestorNovoRegime())return `<div class="prem-card">
+    <div class="prem-name">${r.coord}</div>
+    <div class="prem-valor">${r.volume.toLocaleString('pt-BR')} cx</div>
+    <div class="prem-pct" style="color:${barColor}">${r.pctMeta}% da carga de ${r.meta.toLocaleString('pt-BR')} cx</div>
+    <div class="prem-bar-wrap"><div class="prem-bar" style="width:${barW}%;background:${barColor}"></div></div>
+  </div>`;
+  const faixaAtiva=premFaixaAtiva(r.pctMeta);
+  const prox=premProxFaixa(r.pctMeta,r.meta);
+  const faixasHTML=PREM_FAIXAS.slice().reverse().map(f=>`<span class="prem-faixa${faixaAtiva===f.pct?' ativa':''}">${f.pct}%</span>`).join('');
   const proxHTML=prox?`<div class="prem-prox">Faltam <strong>${prox.faltaCx.toLocaleString('pt-BR')} cx</strong> para ${prox.pct}% → ${fmtR(prox.valor)}</div>`
     :`<div class="prem-prox" style="color:#16a34a;display:flex;align-items:center;gap:5px">${icon('check',13)} Faixa máxima atingida</div>`;
-  const bLinha=(ok,rot,info,val)=>`<div style="display:flex;justify-content:space-between;gap:8px;margin-top:3px"><span>${ok?'✓':'○'} ${rot} <span style="opacity:.7">(${info})</span></span><strong>${fmtR(val)}</strong></div>`;
-  const bonusHTML=gc?`<div style="font-size:11px;color:var(--muted);margin-top:8px;border-top:1px solid var(--border);padding-top:6px">
-    ${bLinha(gc.valorVolume>0,'Volume',r.pctMeta+'% da meta',gc.valorVolume)}
-    ${bLinha(gc.bonusTopSku>0,'Top SKU',Math.round(gc.pctTop)+'% dos clientes · meta '+PREM_GESTOR_MIN_PCT_CLIENTES+'%',gc.bonusTopSku)}
-    ${bLinha(gc.bonusPos>0,'Positivação',gc.positivados+'/'+gc.base+' clientes · '+Math.round(gc.pctPos)+'%',gc.bonusPos)}
-  </div>`:'';
   const breakdownHTML=r.volumeComisD>0?`<div style="font-size:11px;color:var(--muted);margin-top:6px;background:rgba(59,63,216,.06);border-radius:var(--r-sm);padding:5px 8px">
       <div style="display:flex;justify-content:space-between;align-items:center"><span style="display:flex;align-items:center;gap:4px">${icon('factory',13)} Fábrica</span><strong>${r.volumeComisF.toLocaleString('pt-BR')} cx</strong></div>
       <div style="display:flex;justify-content:space-between;align-items:center;margin-top:2px"><span style="display:flex;align-items:center;gap:4px">${icon('truck',13)} Distribuidoras</span><strong>${r.volumeComisD.toLocaleString('pt-BR')} cx</strong></div>
@@ -2882,7 +2879,6 @@ function premCardHTML(r){
     <div class="prem-bar-wrap"><div class="prem-bar" style="width:${barW}%;background:${barColor}"></div></div>
     <div class="prem-faixas">${faixasHTML}</div>
     ${proxHTML}
-    ${bonusHTML}
   </div>`;
 }
 
@@ -4490,17 +4486,17 @@ function premValorCoord(pct){for(const f of PREM_FAIXAS)if(pct>=f.pct)return f.v
 // Metas, sem faixas/gatilhos — 90% da meta = 90% de PREM_VALOR_GESTOR_100, sem teto.
 const PREM_VALOR_GESTOR_100=PREM_FAIXAS.find(f=>f.pct===100).valor;
 function premValorGestor(pct){return Math.max(0,Math.round(pct/100*PREM_VALOR_GESTOR_100));}
-// Leandro/Vagner a partir de out/2026: volume escalonado (meta base 1.500 cx) + Top SKU + positivação total
+// Leandro/Vagner a partir de out/2026: volume escalonado sobre a meta somada de BR1+BR2 + Top SKU + positivação total
 // (50% da base de clientes comprando). Máximo R$ 6.000. Meses anteriores seguem o proporcional acima.
 const PREM_GESTOR_FAIXAS=[{pct:130,valor:5000},{pct:120,valor:4750},{pct:110,valor:4500},{pct:100,valor:4000},{pct:95,valor:2500},{pct:90,valor:2000},{pct:85,valor:1500},{pct:80,valor:1000}];
-const PREM_GESTOR_META_BASE=1500,PREM_GESTOR_BONUS_TOPSKU=500,PREM_GESTOR_BONUS_POSITIVACAO=500,PREM_GESTOR_MIN_PCT_CLIENTES=50;
+const PREM_GESTOR_BONUS_TOPSKU=500,PREM_GESTOR_BONUS_POSITIVACAO=500,PREM_GESTOR_MIN_PCT_CLIENTES=50;
 // TOP SKU = os 2 Gudang + os 2 Cretec (chaves de VD_SKUS); cliente conta se comprou qualquer um deles.
 const PREM_GESTOR_TOP_SKUS=['GR','GM','CM','CC'];
 const premGestorNovoRegime=()=>anoAtual>2026||(anoAtual===2026&&mesAtual>=9);
-// metaOverride: BR1/BR2 usam a própria meta (Metas) com a mesma tabela; Leandro/Vagner usam a base de 1.500 cx.
-function premGestorCalc(rows,volumeTotal,metaOverride){
+// A meta é uma só: soma das cargas de BR1 e BR2 (tela Metas). Bateu, Leandro e Vagner batem juntos.
+function premGestorCalc(rows,volumeTotal){
   const novo=premGestorNovoRegime();
-  const metaEquipe=novo?(metaOverride??PREM_GESTOR_META_BASE):COORD_KEYS.reduce((s,k)=>s+(METAS[k][mesAtual]||0),0);
+  const metaEquipe=COORD_KEYS.reduce((s,k)=>s+(METAS[k][mesAtual]||0),0);
   const pctReal=metaEquipe>0?(volumeTotal||0)/metaEquipe*100:0;
   const pct=Math.round(pctReal);
   if(!novo)return{novo,metaEquipe,pct,valor:premValorGestor(pct),valorVolume:premValorGestor(pct),bonusTopSku:0,bonusPos:0};
